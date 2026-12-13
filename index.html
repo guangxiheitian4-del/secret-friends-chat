@@ -1,0 +1,2972 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Secret Friends Chat</title>
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="">
+  <link id="faviconLink" rel="icon" href="">
+  <style>
+    :root {
+      --bg: #070913;
+      --surface: #111629;
+      --surface-2: #18203a;
+      --border: #28355c;
+      --text: #f3f5fc;
+      --muted: #98a4c4;
+      --accent: #6c63ff;
+      --accent-2: #22c58b;
+      --danger: #f04b68;
+      --story-ring: #5be4ff;
+    }
+    body.theme-light {
+      --bg: #eef1f7; --surface: #ffffff; --surface-2: #f5f7fb; --border: #d7deeb;
+      --text: #161b29; --muted: #616d88; --accent: #4c46e6; --accent-2: #199c6d;
+      --danger: #d43854; --story-ring: #2589ff;
+    }
+    body.theme-purple {
+      --bg: #13091f; --surface: #1f1133; --surface-2: #2b1847; --border: #482b75;
+      --text: #f7f2ff; --muted: #bba8d9; --accent: #a855f7; --accent-2: #ec4899;
+      --danger: #fb7185; --story-ring: #e879f9;
+    }
+    body.theme-ocean {
+      --bg: #05131c; --surface: #0b2230; --surface-2: #113145; --border: #1e4d6b;
+      --text: #ebf8ff; --muted: #8ec5e0; --accent: #0ea5e9; --accent-2: #14b8a6;
+      --danger: #f43f5e; --story-ring: #38bdf8;
+    }
+    body.theme-sunset {
+      --bg: #1c0c12; --surface: #2b141d; --surface-2: #3b1c28; --border: #633144;
+      --text: #fff1f5; --muted: #e3a8bc; --accent: #f43f5e; --accent-2: #f59e0b;
+      --danger: #fb7185; --story-ring: #fb923c;
+    }
+    body.theme-forest {
+      --bg: #07140d; --surface: #0f2418; --surface-2: #163322; --border: #27543a;
+      --text: #ecfdf3; --muted: #93c9aa; --accent: #10b981; --accent-2: #84cc16;
+      --danger: #f43f5e; --story-ring: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      max-width: 860px; margin: 0 auto; padding: 14px 14px 96px 14px;
+      background-color: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .app-shell { position: relative; z-index: 1; }
+    .topbar {
+      position: sticky; top: 8px; z-index: 20; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+      margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .live-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(34,197,139,0.18); color: #34d399; border: 1px solid #22c58b; }
+    .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 9px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 14px; font-weight: 700; margin: 0 0 10px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="text"], input[type="date"], textarea, select {
+      flex: 1; min-width: 110px; padding: 8px 11px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 13px; background: var(--surface-2); color: var(--text); outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 70px; resize: vertical; width: 100%; }
+    button.btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 9px; padding: 8px 13px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    button.btn-green { background: var(--accent-2); color: #fff; border: none; border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    button.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    button.btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .avatar-circle {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; overflow: hidden; flex-shrink: 0;
+    }
+    .avatar-circle.story-active { border-color: var(--story-ring); border-width: 2.5px; }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .stories-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .story-pill { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 66px; cursor: pointer; }
+    .story-ring { width: 54px; height: 54px; border-radius: 50%; padding: 2px; border: 2.5px solid var(--story-ring); display: flex; align-items: center; justify-content: center; }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; overflow: hidden; }
+    .story-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .user-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 10px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .user-info { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .user-name { font-weight: 700; font-size: 13px; }
+    .admin-check { display: inline-block; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: 5px; }
+    .badge-tag { background: var(--surface); color: var(--muted); border: 1px solid var(--border); font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 6px; margin-left: 5px; }
+    .badge-unread { background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: 5px; }
+    .chat-box {
+      height: 340px; overflow-y: auto; padding: 10px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border); display: flex;
+      flex-direction: column; gap: 8px; margin-bottom: 8px;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 82%; }
+    .msg-mine { align-self: flex-end; align-items: flex-end; }
+    .msg-other { align-self: flex-start; align-items: flex-start; }
+    .msg-bubble { padding: 9px 12px; border-radius: 12px; font-size: 13px; word-break: break-word; }
+    .msg-mine .msg-bubble { background: var(--accent); color: #fff; }
+    .msg-other .msg-bubble { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .msg-actions { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+    .mini-chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .post-card, .note-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px; margin-bottom: 10px; }
+    .city-world {
+      background: linear-gradient(160deg, #141b38 0%, #0a0f22 100%);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0; overflow: hidden;
+    }
+    .house-plot { display: flex; flex-direction: column; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 0; padding: 0; margin: 0; }
+    .speech-bubble { background: var(--surface-2); color: var(--text); border-bottom: 1px solid var(--border); padding: 8px 10px; font-size: 11px; font-weight: 700; width: 100%; text-align: left; margin: 0; }
+    .house-roof { width: 100%; height: 10px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); margin: 0; }
+    .house-body { width: 100%; height: 84px; background: linear-gradient(180deg, rgba(108, 99, 255, 0.14) 0%, rgba(17, 22, 41, 0.92) 100%); display: flex; align-items: center; justify-content: center; margin: 0; }
+    .house-plot .btn-primary { width: 100%; border-radius: 0; padding: 8px 10px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 70; }
+    .ban-screen-backdrop { position: fixed; inset: 0; background: rgba(8, 11, 22, 0.96); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+    .ban-big-card { max-width: 580px; width: 100%; background: #1a1322; border: 3px solid var(--danger); border-radius: 18px; padding: 26px; text-align: center; color: #fff; }
+    .ban-big-title { font-size: 26px; font-weight: 900; color: #ff6b86; margin-bottom: 14px; }
+    .ban-big-box { background: rgba(240, 75, 104, 0.16); border: 1px solid var(--danger); border-radius: 12px; padding: 14px; margin: 10px 0; }
+    .ban-big-label { font-size: 12px; color: #cbd5e1; font-weight: 700; margin-bottom: 4px; }
+    .ban-big-value { font-size: 22px; font-weight: 900; color: #ffffff; word-break: break-word; }
+    .ban-period-value { font-size: 20px; font-weight: 900; color: #fbbf24; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .code-alert-box { background: var(--surface-2); border: 2px solid var(--danger); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .code-sample-line { font-size: 15px; font-weight: 800; padding: 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); margin: 8px 0; word-break: break-all; }
+    #fireworksCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 120; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="fireworksCanvas" class="hidden"></canvas>
+
+  <!-- メンテナンス中大画面オーバーレイ -->
+  <div id="maintenanceLockScreen" class="ban-screen-backdrop hidden" style="z-index: 250;">
+    <div class="ban-big-card" style="max-width: 640px; border-color: #f59e0b; background: #16192b;">
+      <div style="font-size: 14px; font-weight: 800; color: #fbbf24; margin-bottom: 6px; letter-spacing: 0.08em;">MAINTENANCE MODE</div>
+      <div class="ban-big-title" style="font-size: 34px; color: #ffffff;">ただいまメンテナンス中</div>
+      <div id="maintScreenReason" style="font-size: 15px; color: #e2e8f0; margin-bottom: 14px; line-height: 1.6;">
+        システム調整・アップデートを行っています。しばらくお待ちください。
+      </div>
+      <div class="ban-big-box" style="background: rgba(245, 158, 11, 0.16); border-color: #f59e0b;">
+        <div class="ban-big-label">終了までの目安</div>
+        <div id="maintCountdownValue" class="ban-period-value" style="font-size: 28px; color: #fde047;">あと計算中...</div>
+        <div id="maintEndTimeText" class="muted" style="color: #cbd5e1; margin-top: 6px;"></div>
+      </div>
+      <div class="row" style="margin-top: 16px; justify-content: center;">
+        <button class="btn-ghost" onclick="refreshMaintenanceCountdown()">残り時間を再計算</button>
+        <button class="btn-ghost" onclick="openReloginModal()">管理者ログイン</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1週間BAN画面 -->
+  <div id="banLockScreen" class="ban-screen-backdrop hidden">
+    <div class="ban-big-card">
+      <div class="ban-big-title">アカウントがBANされています</div>
+      <div class="muted" style="color:#e2e8f0; margin-bottom:10px;">
+        名前や表示を変更してもログイン・利用はできません（管理者が解除するまで停止されます）。
+      </div>
+      <div class="ban-big-box">
+        <div class="ban-big-label">BAN理由</div>
+        <div id="banScreenReason" class="ban-big-value">利用規約違反</div>
+      </div>
+      <div class="ban-big-box">
+        <div class="ban-big-label">BAN期間（約1週間 / 7日間）</div>
+        <div id="banScreenPeriod" class="ban-period-value">残り約7日</div>
+      </div>
+      <div class="row" style="margin-top:16px; justify-content:center;">
+        <button class="btn-ghost" onclick="recheckBanStatus()">BAN解除されたか再確認</button>
+        <button class="btn-danger" onclick="clearBanSessionAndReset()">別アカウント・再ログイン画面へ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">
+        <div id="topAvatar" class="avatar-circle" style="width:32px;height:32px;font-size:11px;"></div>
+        <span>My Secret Friends Chat</span>
+        <span class="live-badge">LIVE</span>
+      </div>
+      <div id="quickLinksBar" class="row" style="gap:4px;"></div>
+      <div class="nav-tabs">
+        <button id="tabHome" class="nav-btn active" onclick="switchTab('home')">ホーム</button>
+        <button id="tabCity" class="nav-btn" onclick="switchTab('city')">Secret City</button>
+        <button id="tabFeed" class="nav-btn" onclick="switchTab('feed')">タイムライン</button>
+        <button id="tabTeachers" class="nav-btn" onclick="switchTab('teachers')">Teachers</button>
+        <button id="tabNotes" class="nav-btn" onclick="switchTab('notes')">ノート</button>
+        <button id="tabAdmin" class="nav-btn hidden" onclick="switchTab('admin')">管理者</button>
+        <button id="tabProfile" class="nav-btn" onclick="switchTab('profile')">設定</button>
+      </div>
+    </div>
+
+    <div id="anniversaryBanner" class="card hidden"></div>
+    <div id="secretEventBanner" class="card hidden"></div>
+    <div id="birthdayFriendsBanner" class="card hidden"></div>
+
+    <!-- ホーム -->
+    <div id="homeView">
+      <div class="card">
+        <div class="section-title">
+          <span>ストーリー（24時間で消去）</span>
+          <button class="btn-ghost" onclick="openStoryModal()">投稿</button>
+        </div>
+        <div id="storiesStrip" class="stories-strip"><span class="muted">リアルタイム同期中...</span></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>今日の一言</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="dailySayingInput" type="text" placeholder="今日の短い一言を入力">
+          <button class="btn-primary" onclick="onSaveDailySaying()">更新</button>
+        </div>
+        <div id="sayingsList" class="muted">まだ一言はありません</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>今日のランダム質問（回答をみんなに公開）</span>
+          <button class="mini-chip" onclick="pickNewDailyQuestion()">質問を変える</button>
+        </div>
+        <div id="homeDailyQuestionTitle" style="font-weight:700; font-size:13px; margin-bottom:6px;"></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="homeDailyQuestionInput" type="text" placeholder="今日の質問への答えを書いてみんなに公開...">
+          <button class="btn-primary" onclick="onSubmitHomeDailyQuestion()">公開する</button>
+        </div>
+        <div id="dailyQuestionAnswersList" class="muted">まだ回答はありません</div>
+      </div>
+
+      <div id="requestsCard" class="card hidden">
+        <div class="section-title"><span>フォローリクエスト</span></div>
+        <div id="requestsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>よく話す友達・ピン留め</span></div>
+        <div id="topFriendsList" class="muted">プロフィールを保存すると表示されます</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>グループチャット</span>
+          <button class="btn-ghost" onclick="toggleGroupCreate()">グループ作成</button>
+        </div>
+        <div id="groupCreateBox" class="hidden" style="margin-bottom:10px;">
+          <input id="groupNameInput" type="text" placeholder="グループ名" style="width:100%; margin-bottom:6px;">
+          <input id="groupMembersInput" type="text" placeholder="招待する友達ID（カンマ区切り）" style="width:100%; margin-bottom:6px;">
+          <div class="row" style="margin-bottom:6px;">
+            <input id="groupEventTitleInput" type="text" placeholder="行事・イベント名（任意）">
+            <input id="groupEventDateInput" type="date">
+          </div>
+          <button class="btn-primary" onclick="onCreateGroup()">作成する</button>
+        </div>
+        <div id="groupsList" class="muted">グループはありません</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>追加済みの友達検索</span>
+          <button class="btn-ghost" onclick="openQrModal()">QR・ID追加</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="searchInput" type="text" placeholder="追加済みの友達を名前・IDで検索" oninput="rerenderFromCache()">
+          <button class="btn-ghost" onclick="rerenderFromCache()">更新</button>
+        </div>
+        <div id="usersList" class="muted">プロフィールを保存すると表示されます</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>タイムカプセル</span></div>
+        <div class="row" style="margin-bottom:6px;">
+          <input id="capsuleToInput" type="text" placeholder="宛先ID（自分のIDでも可）">
+          <input id="capsuleOpenDateInput" type="date">
+        </div>
+        <textarea id="capsuleMsgInput" placeholder="未来の自分や友達へのメッセージ" style="margin-bottom:6px;"></textarea>
+        <button class="btn-primary" style="margin-bottom:10px;" onclick="onCreateCapsule()">カプセルを埋める</button>
+        <div id="capsulesList" class="muted">タイムカプセルはありません</div>
+      </div>
+
+      <div id="customFeaturesCard" class="card hidden">
+        <div class="section-title"><span>追加された新機能</span></div>
+        <div id="customFeaturesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Friends Chat Awards & アプリ内ニュース</span></div>
+        <div id="awardsBox" class="muted" style="margin-bottom:10px;"></div>
+        <div id="newsList" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>管理者への機能リクエスト</span></div>
+        <div class="row">
+          <input id="featureReqInput" type="text" placeholder="追加してほしい機能やアイデアを送る...">
+          <button class="btn-primary" onclick="onSubmitFeatureRequest()">送信</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secret City -->
+    <div id="cityView" class="hidden">
+      <div class="card">
+        <div class="section-title">
+          <span>Secret City（友達のお家を訪問）</span>
+          <button class="btn-ghost" onclick="rerenderFromCache()">更新</button>
+        </div>
+        <div id="cityWorldMap" class="city-world"></div>
+      </div>
+    </div>
+
+    <!-- タイムライン -->
+    <div id="feedView" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>新規投稿（24時間で消去）</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="postTypeSelect" onchange="onChangePostType()">
+            <option value="feed">通常タイムライン投稿・質問募集</option>
+            <option value="bereal">Near The BeReal</option>
+            <option value="poll">アンケート投稿</option>
+          </select>
+          <label class="muted"><input id="postAnonAuthor" type="checkbox"> 匿名で投稿・質問募集する</label>
+        </div>
+        <input id="postAllowedInput" type="text" placeholder="シークレット公開範囲（空欄で全員 / 指定時はIDをカンマ区切り）" style="width:100%; margin-bottom:8px;">
+        <textarea id="postTextInput" placeholder="近況・質問募集テーマ・アンケートのお題を入力" style="margin-bottom:8px;"></textarea>
+        <div id="pollOptionsBox" class="hidden" style="margin-bottom:8px;">
+          <input id="pollOpt1" type="text" placeholder="選択肢 1" style="width:100%; margin-bottom:6px;">
+          <input id="pollOpt2" type="text" placeholder="選択肢 2" style="width:100%; margin-bottom:6px;">
+          <input id="pollOpt3" type="text" placeholder="選択肢 3（任意）" style="width:100%;">
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <label class="btn-ghost" style="cursor:pointer;">
+              写真を選択
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="onSelectPostPhoto(event)">
+            </label>
+            <span id="postPhotoStatus" class="muted"></span>
+          </div>
+          <button class="btn-primary" onclick="submitPost()">投稿する</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>タイムライン</span>
+          <button class="btn-ghost" onclick="rerenderFeed()">更新</button>
+        </div>
+        <div id="feedList" class="muted">リアルタイム同期中...</div>
+      </div>
+    </div>
+
+    <!-- Teachers -->
+    <div id="teachersView" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>Teachers（問題予想・課題の答え共有）</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="teachersTargetSelect"></select>
+          <input id="teachersSubjectInput" type="text" placeholder="教科・タイトル（例: 数学プリント / 英語小テスト）">
+        </div>
+        <textarea id="teachersContentInput" placeholder="当たりそうな問題のポイントや課題の答えを入力" style="margin-bottom:8px;"></textarea>
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <label class="btn-ghost" style="cursor:pointer;">
+              ノート・プリント写真を選択
+              <input type="file" accept="image/*" class="hidden" onchange="onSelectTeachersPhoto(event)">
+            </label>
+            <span id="teachersPhotoStatus" class="muted"></span>
+          </div>
+          <button class="btn-primary" onclick="onSendTeachersItem()">選択した相手に送る</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>共有された Teachers ノート一覧（返信可）</span></div>
+        <div id="teachersList" class="muted">リアルタイム同期中...</div>
+      </div>
+    </div>
+
+    <!-- チャット -->
+    <div id="chatView" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <div class="user-info">
+            <div id="chatPartnerAvatar" class="avatar-circle"></div>
+            <div>
+              <div id="chatPartnerName" class="user-name"></div>
+              <div id="chatPartnerStatus" class="muted"></div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn-ghost" onclick="renderChatMessages(true)">最下部へ</button>
+            <button class="btn-ghost" onclick="switchTab('home')">戻る</button>
+          </div>
+        </div>
+
+        <div id="groupEventBar" class="post-card hidden" style="margin-bottom:8px;">
+          <div id="groupCountdownText" class="user-name" style="margin-bottom:6px;"></div>
+          <div class="row">
+            <input id="editGroupEventTitle" type="text" placeholder="行事・イベント名">
+            <input id="editGroupEventDate" type="date">
+            <button class="btn-ghost" onclick="onSaveGroupEvent()">行事保存</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:8px;">
+          <input id="chatSearchInput" type="text" placeholder="過去のチャットを検索..." oninput="renderChatMessages(false)">
+          <button class="btn-ghost" onclick="onGenerateAiReply()">AI返信案</button>
+        </div>
+
+        <div id="aiSuggestionsBox" class="hidden" style="margin-bottom:8px;"></div>
+        <div id="chatMessages" class="chat-box"></div>
+
+        <div id="replyBanner" class="row hidden" style="margin-bottom:6px; padding:6px 10px; background:var(--surface-2); border-radius:8px;">
+          <span id="replyPreviewText" class="muted" style="flex:1;"></span>
+          <button class="mini-chip" onclick="clearReply()">解除</button>
+        </div>
+
+        <div id="photoPreviewWrap" class="row hidden" style="margin-bottom:6px;">
+          <img id="photoPreviewImg" src="" style="height:68px; border-radius:8px; cursor:zoom-in;" onclick="openImageLightbox(this.src)">
+          <button class="btn-danger" onclick="clearPhoto()">写真を外す</button>
+        </div>
+
+        <div class="row">
+          <label class="btn-ghost" style="cursor:pointer;">
+            写真
+            <input type="file" accept="image/*" class="hidden" onchange="onSelectChatPhoto(event)">
+          </label>
+          <input id="messageInput" type="text" placeholder="メッセージを入力..." onkeydown="if(event.key==='Enter' && !event.isComposing){event.preventDefault();sendChatMessage();}">
+          <button class="btn-primary" onclick="sendChatMessage()">送信</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ノート -->
+    <div id="notesView" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>新しいノートを作る（24時間で消去）</span></div>
+        <input id="noteTitleInput" type="text" placeholder="タイトル" style="width:100%; margin-bottom:6px;">
+        <input id="noteAllowedInput" type="text" placeholder="シークレット公開範囲（空欄で全員 / 指定時はIDをカンマ区切り）" style="width:100%; margin-bottom:6px;">
+        <textarea id="noteContentInput" placeholder="メモや共有ノートを入力" style="margin-bottom:8px;"></textarea>
+        <button class="btn-primary" onclick="createNote()">ノートを投稿</button>
+      </div>
+      <div class="card">
+        <div class="section-title"><span>みんなのノート</span></div>
+        <div id="notesList" class="muted">リアルタイム同期中...</div>
+      </div>
+    </div>
+
+    <!-- 管理者画面 -->
+    <div id="adminView" class="hidden">
+      <div class="card" style="border-color: #f59e0b;">
+        <div class="section-title">
+          <span>メンテナンスモード管理</span>
+          <span id="adminMaintStatusLabel" class="badge-tag">状態: 通常稼働中</span>
+        </div>
+        <div class="row" style="margin-bottom: 8px;">
+          <input id="adminMaintReasonInput" type="text" placeholder="メンテナンス理由（例: サーバー調整・新機能アップデート）">
+        </div>
+        <div class="row" style="margin-bottom: 8px;">
+          <input id="adminMaintMinutesInput" type="number" min="1" placeholder="あと何分で終わるか（分）" style="max-width: 210px;">
+          <span class="muted">または終了時刻を直接指定:</span>
+          <input id="adminMaintEndTimeInput" type="time" style="max-width: 150px;">
+        </div>
+        <div class="row">
+          <button class="btn-primary" onclick="onAdminSetMaintenance(true)">メンテナンス開始</button>
+          <button class="btn-green" onclick="onAdminSetMaintenance(false)">メンテナンス終了（公開）</button>
+          <button class="btn-ghost" onclick="previewMaintenanceScreen()">ユーザー画面をプレビュー</button>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="section-title"><span>ユーザー追加</span></div>
+        <div class="row">
+          <input id="adminNewUserId" type="text" placeholder="追加するUserID">
+          <input id="adminNewUserName" type="text" placeholder="追加する名前">
+          <input id="adminNewUserBirthday" type="date">
+          <input id="adminNewUserEmail" type="text" placeholder="Googleメール（任意）">
+          <button class="btn-green" onclick="onAdminAddUser()">追加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>新しい機能を簡単追加</span></div>
+        <div class="row" style="margin-bottom:6px;">
+          <input id="adminFeatTitle" type="text" placeholder="新機能のタイトル">
+          <input id="adminFeatBadge" type="text" placeholder="ラベル（例: 新機能 / 限定）">
+        </div>
+        <textarea id="adminFeatDesc" placeholder="新機能の説明・使い方" style="margin-bottom:6px;"></textarea>
+        <button class="btn-primary" onclick="onAdminAddCustomFeature()">新機能を追加公開</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>ユーザーからの機能リクエスト一覧</span></div>
+        <div id="adminFeatureReqList" class="muted">リクエストはありません</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>通報一覧・BAN実行／解除管理（1週間BAN）</span></div>
+        <div id="adminReportsList" class="muted" style="margin-bottom:10px;">通報はありません</div>
+        <div class="row">
+          <input id="adminBanTargetId" type="text" placeholder="BAN対象UserID">
+          <select id="adminBanReasonSelect">
+            <option value="不適切な画像・メッセージの送信">不適切な画像・メッセージの送信</option>
+            <option value="迷惑行為・ハラスメント">迷惑行為・ハラスメント</option>
+            <option value="スパム・荒らし行為">スパム・荒らし行為</option>
+            <option value="利用規約違反">利用規約違反</option>
+          </select>
+          <button class="btn-danger" onclick="onAdminBan(true)">1週間BAN実行</button>
+          <button class="btn-green" onclick="onAdminBan(false)">BANを解除</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>アプリ内ニュース・シークレットイベント公開（花火演出付き）</span></div>
+        <input id="adminNewsTitle" type="text" placeholder="ニュースのタイトル" style="width:100%; margin-bottom:6px;">
+        <textarea id="adminNewsBody" placeholder="ニュース本文" style="margin-bottom:6px;"></textarea>
+        <button class="btn-primary" style="margin-bottom:12px;" onclick="onAdminAddNews()">ニュース公開</button>
+
+        <div class="row" style="margin-bottom:6px;">
+          <input id="adminEventTitle" type="text" placeholder="シークレットイベント名">
+          <input id="adminEventStart" type="text" placeholder="開始日時（例: 2026/12/15 20:00）">
+        </div>
+        <input id="adminEventDesc" type="text" placeholder="シークレットイベント内容" style="width:100%; margin-bottom:6px;">
+        <button class="btn-green" onclick="onAdminCreateEvent()">シークレットイベント開催</button>
+      </div>
+    </div>
+
+    <!-- 設定 -->
+    <div id="profileView" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>現在の自分のプロフィール・ログインコード</span></div>
+        <div class="user-row">
+          <div class="user-info">
+            <div id="currentProfAvatar" class="avatar-circle" style="width:52px;height:52px;"></div>
+            <div>
+              <div id="currentProfName" class="user-name">未設定</div>
+              <div id="currentProfMeta" class="muted"></div>
+              <div id="currentProfBio" class="muted"></div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn-primary" onclick="openCodeBackupModal(true)">ログインコード案内・コピー</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="loginCodeRestoreInput" type="text" placeholder="ログインコードまたはGoogleメールで自分のページへ復帰">
+          <button class="btn-green" onclick="onRestoreByCode()">再ログインの方（アカウント復帰）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>プロフィール編集（誕生日・Googleメールは必須）</span></div>
+        <div class="row" style="margin-bottom:10px;">
+          <div id="editAvatarPreview" class="avatar-circle" style="width:54px;height:54px;"></div>
+          <label class="btn-ghost" style="cursor:pointer;">
+            自分の写真から選ぶ
+            <input type="file" accept="image/*" class="hidden" onchange="onSelectAvatarFile(event)">
+          </label>
+          <button class="btn-danger" onclick="clearAvatarPhoto()">写真を外す</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="myIdInput" type="text" placeholder="好きなIDを入力（例: taro_01）">
+          <input id="myNameInput" type="text" placeholder="名前を入力（例: たろう）">
+        </div>
+        <input id="myBioInput" type="text" placeholder="自己紹介・ひとこと" style="width:100%; margin-bottom:8px;">
+        <input id="myEmailInput" type="text" placeholder="Googleメールアドレス（必須・アカウント復帰用）" required style="width:100%; margin-bottom:8px;">
+        <div class="row" style="margin-bottom:10px;">
+          <span><b>誕生日（必須）:</b></span>
+          <input id="myBirthdayInput" type="date" required>
+          <label class="muted"><input id="myPrivateCheck" type="checkbox"> アカウント非公開設定</label>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <button class="btn-primary" onclick="saveProfile()">保存する</button>
+          <button class="btn-danger" onclick="onDeleteMyAccount()">アカウント削除</button>
+        </div>
+        <div id="profileStatus" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>サブ垢作成・切替</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="subIdInput" type="text" placeholder="サブ垢ID">
+          <input id="subNameInput" type="text" placeholder="サブ垢の名前">
+          <button class="btn-ghost" onclick="onCreateSubAccount()">サブ垢作成・切替</button>
+        </div>
+        <div id="subAccountsList" class="row"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>カラーテーマ・通知設定</span></div>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn-ghost" onclick="setThemeMode('dark')">ダーク</button>
+          <button class="btn-ghost" onclick="setThemeMode('light')">ホワイト</button>
+          <button class="btn-ghost" onclick="setThemeMode('purple')">ネオンパープル</button>
+          <button class="btn-ghost" onclick="setThemeMode('ocean')">オーシャンブルー</button>
+          <button class="btn-ghost" onclick="setThemeMode('sunset')">サンセットピンク</button>
+          <button class="btn-ghost" onclick="setThemeMode('forest')">フォレストグリーン</button>
+        </div>
+        <div class="row">
+          <button class="btn-primary" onclick="enableAppNotifications()">通知をオンにする</button>
+          <button class="btn-ghost" onclick="disableAppNotifications()">通知をオフにする</button>
+          <span id="notifStatusText" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>ワンタップ切替ボタン</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="quickLabelInput" type="text" placeholder="ボタン名">
+          <input id="quickUrlInput" type="text" placeholder="URL（https://...）">
+          <button class="btn-primary" onclick="addQuickLink()">追加</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="mini-chip" onclick="presetQuickLink('Classroom', 'https://classroom.google.com/')">Classroom</button>
+          <button class="mini-chip" onclick="presetQuickLink('Instagram', 'https://www.instagram.com/')">Instagram</button>
+          <button class="mini-chip" onclick="presetQuickLink('YouTube', 'https://www.youtube.com/')">YouTube</button>
+        </div>
+        <div id="quickLinksManageList" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>通報・ブロック管理</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="reportTargetInput" type="text" placeholder="通報する相手のUserID">
+          <select id="reportReasonSelect">
+            <option value="不適切な画像・メッセージの送信">不適切な画像・メッセージの送信</option>
+            <option value="迷惑行為・ハラスメント">迷惑行為・ハラスメント</option>
+            <option value="スパム・荒らし行為">スパム・荒らし行為</option>
+            <option value="利用規約違反">利用規約違反</option>
+          </select>
+          <button class="btn-danger" onclick="onSubmitReport()">管理者へ通報</button>
+        </div>
+        <div id="blockedList" class="muted">ブロック中のユーザーはいません</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル群 -->
+  <div id="termsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="font-size:20px; font-weight:800; margin-bottom:10px;">利用規約のご確認</div>
+      <div class="post-card" style="font-size:13px; line-height:1.75; margin-bottom:14px;">
+        <strong>1. 不適切なコンテンツ・迷惑行為の禁止</strong><br>不適切な画像・動画・メッセージや誹謗中傷、迷惑行為は送信しないでください。<br><br>
+        <strong>2. BANの可能性</strong><br>利用規約違反や不適切な行為が確認された場合、管理者により約1週間のBANが執行される可能性があります。<br><br>
+        <strong>3. 通報の送信先</strong><br>通報された内容はすべて管理者へ送信されます。<br><br>
+        <strong>4. 自己責任について</strong><br>このアプリの使用は自己責任でお願いします。
+      </div>
+      <div class="row">
+        <button class="btn-primary" style="flex:1; padding:12px; font-size:14px;" onclick="acceptTerms()">同意してはじめる</button>
+        <button class="btn-green" style="padding:12px; font-size:14px;" onclick="acceptTermsAndOpenRelogin()">再ログインの方</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="onboardingModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="font-size:19px; font-weight:800; margin-bottom:8px;">ようこそ My Secret Friends Chat へ！</div>
+      <div class="muted" style="margin-bottom:12px;">3ステップで初期設定を完了しましょう。</div>
+      <div class="post-card"><b>STEP 1: ブックマーク保存</b><div class="muted">このURLをブックマークに保存しておくとすぐ開けます。</div></div>
+      <div class="post-card"><b>STEP 2: プロフィール設定</b><div class="muted">ID・名前・誕生日・Googleメールを設定するとチャットやSecret Cityが使えます。</div></div>
+      <div class="post-card"><b>STEP 3: ログインコード控える</b><div class="muted">発行されるログインコードやGoogleメールでいつでも復帰できます。</div></div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn-primary" style="flex:1; padding:11px;" onclick="finishOnboardingToProfile()">プロフィール設定へ進む</button>
+        <button class="btn-green" style="padding:11px;" onclick="finishOnboardingToRelogin()">再ログインの方</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="codeBackupModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="font-size:18px; font-weight:800; margin-bottom:8px;">プロフィールを保存しました！</div>
+      <div class="code-alert-box">
+        <div style="font-size:13px; font-weight:800; color:var(--danger); line-height:1.6;">
+          ログインコードは必ずコピーしてメモに保存してください。
+        </div>
+        <div id="modalCodePasteExample" class="code-sample-line"></div>
+        <div class="row">
+          <button class="btn-primary" onclick="copyOnlyLoginCodeValue()">ログインコードだけコピー</button>
+          <button class="btn-green" onclick="copyMemoFormattedCode()">メモ用フォーマットごとコピー</button>
+        </div>
+      </div>
+      <button class="btn-ghost" style="width:100%; padding:11px;" onclick="closeCodeBackupModal()">確認してホームへ進む</button>
+    </div>
+  </div>
+
+  <div id="saveCompleteModal" class="modal-backdrop hidden" onclick="closeSaveCompleteModal()">
+    <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
+      <div style="font-size:22px; font-weight:800; margin-bottom:8px;">保存完了！</div>
+      <div class="muted" style="margin-bottom:14px;">
+        プロフィールの保存が完了しました。ログインコードも控えておくと安心です。
+      </div>
+      <div id="saveCompleteSummary" class="post-card" style="text-align:left; margin-bottom:14px;"></div>
+      <div class="row">
+        <button class="btn-ghost" style="flex:1; padding:11px;" onclick="openCodeBackupFromComplete()">ログインコードを確認</button>
+        <button class="btn-primary" style="flex:1; padding:11px;" onclick="closeSaveCompleteModal()">ホームへ進む</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reloginModal" class="modal-backdrop hidden" onclick="closeReloginModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="section-title">
+        <span>再ログインの方</span>
+        <button class="mini-chip" onclick="closeReloginModal()">閉じる</button>
+      </div>
+      <div class="row">
+        <input id="reloginModalInput" type="text" placeholder="ログインコード（MSFC-...）またはGoogleメールを入力">
+        <button class="btn-primary" onclick="onRestoreFromReloginModal()">ログインする</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="birthdayCelebModal" class="modal-backdrop hidden" onclick="closeBirthdayCelebModal()">
+    <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
+      <div style="font-size:24px; font-weight:800; margin-bottom:8px;">HAPPY BIRTHDAY!</div>
+      <div id="birthdayCelebSub" style="font-size:15px; margin-bottom:12px;"></div>
+      <div id="birthdayCardsReceivedList" style="text-align:left; margin-bottom:12px;"></div>
+      <button class="btn-primary" style="width:100%;" onclick="closeBirthdayCelebModal()">ありがとう！</button>
+    </div>
+  </div>
+
+  <div id="visitHouseModal" class="modal-backdrop hidden" onclick="closeVisitModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <div class="user-info">
+          <div id="visitAvatar" class="avatar-circle" style="width:48px;height:48px;"></div>
+          <div>
+            <div id="visitName" class="user-name" style="font-size:16px;"></div>
+            <div id="visitMeta" class="muted"></div>
+          </div>
+        </div>
+        <button class="mini-chip" onclick="closeVisitModal()">部屋を出る</button>
+      </div>
+      <div id="visitBioBox" class="post-card" style="margin-bottom:10px;"></div>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn-primary" onclick="visitActionChat()">チャットする</button>
+        <button class="btn-green" onclick="visitActionCapsule()">タイムカプセルを送る</button>
+        <button class="btn-ghost" onclick="visitActionCloseFriend()">親しい友達切替</button>
+        <button class="btn-danger" onclick="visitActionBlock()">ブロック</button>
+      </div>
+      <div class="post-card">
+        <div class="user-name" style="margin-bottom:6px;">誕生日・お祝いメッセージカードを送る</div>
+        <div class="row">
+          <input id="visitCardInput" type="text" placeholder="お祝いメッセージを入力...">
+          <button class="btn-primary" onclick="onSendVisitBirthdayCard()">カード送信</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="storyPostModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="section-title">
+        <span>ストーリーを投稿（24時間で消去）</span>
+        <button class="mini-chip" onclick="closeStoryPostModal()">閉じる</button>
+      </div>
+      <input id="storyAllowedInput" type="text" placeholder="シークレット公開範囲（空欄で全員 / 指定時はIDをカンマ区切り）" style="width:100%; margin-bottom:6px;">
+      <textarea id="storyTextInput" placeholder="いまの様子を入力" style="margin-bottom:8px;"></textarea>
+      <div class="row" style="margin-bottom:10px;">
+        <label class="btn-ghost" style="cursor:pointer;">
+          写真を選ぶ
+          <input type="file" accept="image/*" class="hidden" onchange="onSelectStoryPhoto(event)">
+        </label>
+        <span id="storyPhotoStatus" class="muted"></span>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="submitStory()">投稿する</button>
+    </div>
+  </div>
+
+  <div id="storyViewModal" class="modal-backdrop hidden" onclick="closeStoryViewModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <div class="user-info">
+          <div id="viewStoryAvatar" class="avatar-circle" style="width:36px;height:36px;"></div>
+          <div>
+            <div id="viewStoryUser" class="user-name"></div>
+            <div id="viewStoryTime" class="muted"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="deleteStoryBtn" class="btn-danger hidden" onclick="onDeleteMyStory()">削除</button>
+          <button class="mini-chip" onclick="closeStoryViewModal()">閉じる</button>
+        </div>
+      </div>
+      <img id="viewStoryImg" src="" class="hidden" style="width:100%; max-height:320px; object-fit:contain; border-radius:10px; margin-bottom:8px; cursor:zoom-in;" onclick="openImageLightbox(this.src)">
+      <div id="viewStoryText" style="font-size:14px; margin-bottom:10px;"></div>
+      <div class="row" style="margin-bottom:8px;"><button class="btn-ghost" onclick="onLikeStory()">いいね</button></div>
+      <div class="row">
+        <input id="storyReplyInput" type="text" placeholder="ストーリーにメッセージを送る...">
+        <button class="btn-primary" onclick="onSendStoryMessage()">送信</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="imageLightboxModal" class="modal-backdrop hidden" onclick="closeImageLightbox()">
+    <div class="modal-box" style="max-width:94vw; width:auto; text-align:center;" onclick="event.stopPropagation()">
+      <div class="row" style="justify-content:flex-end; margin-bottom:8px;"><button class="mini-chip" onclick="closeImageLightbox()">閉じる</button></div>
+      <img id="lightboxImg" src="" style="max-width:88vw; max-height:80vh; border-radius:10px; object-fit:contain;">
+    </div>
+  </div>
+
+  <div id="qrModal" class="modal-backdrop hidden" onclick="closeQrModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="section-title">
+        <span>QRコード・IDでフォロー申請</span>
+        <button class="mini-chip" onclick="closeQrModal()">閉じる</button>
+      </div>
+      <div style="text-align:center; margin-bottom:10px;">
+        <img id="myQrImg" src="" alt="QR" style="width:170px; height:170px; background:#fff; padding:6px; border-radius:8px;">
+        <div id="myQrIdLabel" class="muted" style="margin-top:4px;"></div>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <label class="btn-ghost" style="cursor:pointer; width:100%; text-align:center;">
+          友達のQRコード画像を読み取って申請
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="onScanQrImage(event)">
+        </label>
+      </div>
+      <div class="row">
+        <input id="qrFollowIdInput" type="text" placeholder="友達のUserIDを直接入力">
+        <button class="btn-green" onclick="followByIdInput()">申請</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // ★ 自分のFirebaseプロジェクト設定値に書き換えてください ★
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuV38aiDiIdpCYRekrDvboaHXzuwUWLM8",
+  authDomain: "my-friends-secret-chat-32743.firebaseapp.com",
+  projectId: "my-friends-secret-chat-32743",
+  storageBucket: "my-friends-secret-chat-32743.firebasestorage.app",
+  messagingSenderId: "580783544849",
+  appId: "1:580783544849:web:a105e16a73168063f7afb0",
+  measurementId: "G-TDF6FQYNS5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const APP_NAME = 'My Secret Friends Chat';
+    const ADMIN_DEFAULT_ID = 'admin';
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const BAN_DURATION_MS = 7 * DAY_MS;
+
+    const DEFAULT_NEON_ICON = 'data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='frameGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338d6ff'/%3E%3Cstop offset='50%25' stop-color='%237b61ff'/%3E%3Cstop offset='100%25' stop-color='%23ff5ec4'/%3E%3C/linearGradient%3E%3ClinearGradient id='ringGrad' x1='0%25' y1='40%25' x2='100%25' y2='60%25'%3E%3Cstop offset='0%25' stop-color='%23ff6ec7'/%3E%3Cstop offset='50%25' stop-color='%23b57bff'/%3E%3Cstop offset='100%25' stop-color='%2338e0ff'/%3E%3C/linearGradient%3E%3CradialGradient id='bgGlow' cx='50%25' cy='48%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23182248'/%3E%3Cstop offset='65%25' stop-color='%230b0f22'/%3E%3Cstop offset='100%25' stop-color='%23060813'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='16' y='16' width='480' height='480' rx='112' fill='url(%23bgGlow)' stroke='url(%23frameGrad)' stroke-width='10'/%3E%3Crect x='28' y='28' width='456' height='456' rx='102' fill='none' stroke='url(%23frameGrad)' stroke-opacity='0.35' stroke-width='4'/%3E%3Cg fill='none' stroke='%2388b4ff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' opacity='0.88'%3E%3Crect x='84' y='92' width='84' height='76' rx='14'/%3E%3Cline x1='108' y1='78' x2='108' y2='104'/%3E%3Cline x1='144' y1='78' x2='144' y2='104'/%3E%3Cline x1='86' y1='118' x2='166' y2='118'/%3E%3Ccircle cx='108' cy='140' r='5' fill='%2388b4ff'/%3E%3Ccircle cx='126' cy='140' r='5' fill='%2388b4ff'/%3E%3Ccircle cx='144' cy='140' r='5' fill='%2388b4ff'/%3E%3C/g%3E%3Cg transform='translate(378, 382) rotate(-45)' fill='none' stroke='%2388b4ff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' opacity='0.88'%3E%3Crect x='-14' y='-46' width='28' height='76' rx='5'/%3E%3Cline x1='-14' y1='-28' x2='14' y2='-28'/%3E%3Cpolygon points='-14,30 14,30 0,54'/%3E%3C/g%3E%3Cpath d='M356 84 L364 114 L394 122 L364 130 L356 160 L348 130 L318 122 L348 114 Z' fill='%23e8f6ff' opacity='0.95'/%3E%3Cpath d='M154 374 L159 390 L175 395 L159 400 L154 416 L149 400 L133 395 L149 390 Z' fill='%23c49bff' opacity='0.85'/%3E%3Ccircle cx='216' cy='112' r='6' fill='%239b87ff' opacity='0.75'/%3E%3Ccircle cx='398' cy='218' r='6' fill='%23ff78d2' opacity='0.75'/%3E%3Ccircle cx='112' cy='272' r='5' fill='%234de2ff' opacity='0.75'/%3E%3Ccircle cx='256' cy='256' r='112' fill='%230b1024' stroke='url(%23ringGrad)' stroke-width='14'/%3E%3Cellipse cx='222' cy='234' rx='11' ry='18' fill='%23eef4ff'/%3E%3Cellipse cx='290' cy='234' rx='11' ry='18' fill='%23eef4ff'/%3E%3Cpath d='M206 276 Q256 322 306 276' fill='none' stroke='%23eef4ff' stroke-width='13' stroke-linecap='round'/%3E%3Cellipse cx='256' cy='264' rx='188' ry='52' transform='rotate(-22 256 264)' fill='none' stroke='url(%23ringGrad)' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E';
+
+    const SESSION_KEY = 'msfc_rt_session_v1';
+    const BAN_CACHE_KEY = 'msfc_rt_ban_v1';
+    const TERMS_KEY = 'msfc_rt_terms_v1';
+    const ONBOARDING_KEY = 'msfc_rt_onboarding_v1';
+    const THEME_KEY = 'msfc_rt_theme_v1';
+    const PIN_KEY = 'msfc_rt_pins_v1';
+    const QUICK_LINKS_KEY = 'msfc_rt_quick_links_v1';
+    const NOTIF_KEY = 'msfc_rt_notif_v1';
+    const BDAY_SHOWN_KEY = 'msfc_rt_bday_v1';
+
+    const RANDOM_QUESTIONS = [
+      '最近いちばん笑った出来事は何？',
+      'いま一番食べたいものや行きたい場所はどこ？',
+      '休日に1日中できるとしたら何をする？',
+      '最近ハマっている曲・動画・趣味はある？',
+      '今年のうちにやっておきたいことは何？'
+    ];
+
+    // リアルタイム購読キャッシュ
+    const store = {
+      users: {},
+      follows: [],
+      messages: [],
+      groups: [],
+      stories: [],
+      posts: [],
+      notes: [],
+      capsules: [],
+      sayings: [],
+      reports: [],
+      news: [],
+      events: [],
+      customFeatures: [],
+      featureRequests: [],
+      birthdayCards: [],
+      teachers: [],
+      dailyQuestionAns: []
+    };
+
+    let me = {
+      userId: '', publicIdLabel: '', userName: '', icon: '', bio: '', email: '',
+      closeFriends: [], blockedUsers: [], isPrivate: false, title: '',
+      birthday: '', subAccounts: [], loginCode: '', isAdmin: false,
+      isBanned: false, banReason: '', bannedUntil: '', friendsSinceMap: {}
+    };
+
+    let pinnedIds = [];
+    let currentTab = 'home';
+    let activeChat = null;
+    let replyTargetText = '';
+    let pendingChatImage = '';
+    let pendingStoryImage = '';
+    let pendingPostImage = '';
+    let pendingTeachersImage = '';
+    let cachedStories = [];
+    let cachedCityHouses = [];
+    let activeStoryItem = null;
+    let activeVisitFriend = null;
+    let currentDailyQuestion = RANDOM_QUESTIONS[0];
+    let lastRenderedMsgs = [];
+    let lastSeenNewsCount = -1;
+    let lastSeenUnreadTotal = -1;
+
+    function byId(id) { return document.getElementById(id); }
+    function parseCsv(v) { return String(v || '').split(',').map(s => s.trim()).filter(Boolean); }
+    function toCsv(arr) { return Array.from(new Set((arr || []).map(s => String(s || '').trim()).filter(Boolean))).join(','); }
+    function isAdminId(uid) { return String(uid || '').trim() === ADMIN_DEFAULT_ID; }
+    function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim()); }
+
+    function makeLoginCode(uid) {
+      let h = 2166136261;
+      const s = 'MSFC_' + uid + '_KEY';
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'MSFC-' + (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 8);
+    }
+
+    function isBlockedEitherWay(a, b) {
+      if (!a || !b) return false;
+      const ua = store.users[a];
+      const ub = store.users[b];
+      return Boolean((ua && (ua.blockedUsers || []).includes(b)) || (ub && (ub.blockedUsers || []).includes(a)));
+    }
+
+    function canChat(a, b) {
+      if (!a || !b) return false;
+      return store.follows.some(f => f.fromId === a && f.toId === b && f.status === 'accepted');
+    }
+
+    function calcDaysSince(isoStr) {
+      if (!isoStr) return null;
+      const t = new Date(isoStr).getTime();
+      if (isNaN(t)) return null;
+      return Math.max(1, Math.floor((Date.now() - t) / DAY_MS) + 1);
+    }
+
+    function isBirthdayToday(bday) {
+      const m = String(bday || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return false;
+      const now = new Date();
+      return Number(m[2]) === now.getMonth() + 1 && Number(m[3]) === now.getDate();
+    }
+
+    function isCapsuleUnlocked(openDateStr) {
+      if (!openDateStr) return true;
+      const m = String(openDateStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const targetMs = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime() : new Date(openDateStr).getTime();
+      return isNaN(targetMs) ? true : Date.now() >= targetMs;
+    }
+
+    let maintenanceState = { active: false, reason: '', endAtMs: 0 };
+    let maintTimerId = null;
+    let maintPreviewMode = false;
+
+    function formatRemainingTime(endAtMs) {
+      const target = Number(endAtMs || 0);
+      if (!target) return '終了予定時刻は未定です（完了次第再開します）';
+      const diffMs = target - Date.now();
+      if (diffMs <= 0) return 'まもなく終了します（あと数分以内）';
+      const totalSec = Math.floor(diffMs / 1000);
+      const hours = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (hours > 0) return 'あと約 ' + hours + '時間 ' + mins + '分 ' + secs + '秒 で終了予定';
+      if (mins > 0) return 'あと約 ' + mins + '分 ' + secs + '秒 で終了予定';
+      return 'あと約 ' + secs + '秒 で終了予定';
+    }
+
+    function renderMaintenanceScreen() {
+      const screen = byId('maintenanceLockScreen');
+      if (!screen) return;
+      const statusLabel = byId('adminMaintStatusLabel');
+      const active = Boolean(maintenanceState.active);
+
+      if (statusLabel) {
+        statusLabel.textContent = active
+          ? ('状態: メンテナンス中（' + formatRemainingTime(maintenanceState.endAtMs) + '）')
+          : '状態: 通常稼働中';
+      }
+
+      if ((active && !me.isAdmin) || maintPreviewMode) {
+        byId('maintScreenReason').textContent = maintenanceState.reason || 'ただいまメンテナンス中です。しばらくお待ちください。';
+        byId('maintCountdownValue').textContent = formatRemainingTime(maintenanceState.endAtMs);
+        byId('maintEndTimeText').textContent = maintenanceState.endAtMs
+          ? ('終了予定時刻: ' + new Date(maintenanceState.endAtMs).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }))
+          : '';
+        screen.classList.remove('hidden');
+      } else {
+        screen.classList.add('hidden');
+      }
+    }
+
+    window.refreshMaintenanceCountdown = function() {
+      if (maintPreviewMode) {
+        maintPreviewMode = false;
+      }
+      renderMaintenanceScreen();
+    };
+
+    window.previewMaintenanceScreen = function() {
+      maintPreviewMode = true;
+      renderMaintenanceScreen();
+    };
+
+    window.onAdminSetMaintenance = async function(enable) {
+      if (!me.isAdmin) return alert('管理者のみ操作できます。');
+      const reason = (byId('adminMaintReasonInput')?.value || '').trim() || 'システム調整・アップデートのためメンテナンスを実施しています';
+      const mins = Number(byId('adminMaintMinutesInput')?.value || 0);
+      const timeStr = (byId('adminMaintEndTimeInput')?.value || '').trim();
+
+      let endAtMs = 0;
+      if (enable) {
+        if (timeStr && /^\d{1,2}:\d{2}$/.test(timeStr)) {
+          const [hh, mm] = timeStr.split(':').map(Number);
+          const d = new Date();
+          d.setHours(hh, mm, 0, 0);
+          if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+          endAtMs = d.getTime();
+        } else if (mins > 0) {
+          endAtMs = Date.now() + mins * 60 * 1000;
+        }
+      }
+
+      await setDoc(doc(db, 'systemConfig', 'maintenance'), {
+        active: Boolean(enable),
+        reason,
+        endAtMs,
+        updatedAtMs: Date.now()
+      }, { merge: true });
+
+      alert(enable ? 'メンテナンスモードを開始しました。' : 'メンテナンスモードを終了しました。');
+    };
+
+    function checkBanStatus() {
+      if (!me.userId) return false;
+      const u = store.users[me.userId];
+      if (!u || !u.isBanned) {
+        hideBanScreen();
+        return false;
+      }
+      const untilMs = u.bannedUntil ? new Date(u.bannedUntil).getTime() : (Date.now() + BAN_DURATION_MS);
+      if (Date.now() >= untilMs) {
+        hideBanScreen();
+        return false;
+      }
+      showBanScreen(u.banReason || '利用規約違反', new Date(untilMs).toISOString());
+      return true;
+    }
+
+    function showBanScreen(reason, untilIso) {
+      const untilMs = new Date(untilIso).getTime();
+      const remDays = Math.max(1, Math.ceil((untilMs - Date.now()) / DAY_MS));
+      try { localStorage.setItem(BAN_CACHE_KEY, JSON.stringify({ reason, bannedUntil: untilIso })); } catch (e) {}
+      byId('banScreenReason').textContent = reason || '利用規約違反';
+      byId('banScreenPeriod').textContent = new Date(untilMs).toLocaleString('ja-JP') + ' まで（残り約' + remDays + '日）';
+      byId('banLockScreen').classList.remove('hidden');
+    }
+
+    function hideBanScreen() {
+      try { localStorage.removeItem(BAN_CACHE_KEY); } catch (e) {}
+      byId('banLockScreen').classList.add('hidden');
+    }
+
+    window.recheckBanStatus = function() { checkBanStatus(); };
+    window.clearBanSessionAndReset = function() {
+      hideBanScreen();
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      me.userId = '';
+      switchTab('profile');
+      openReloginModal();
+    };
+
+    function getSavedUid() {
+      try {
+        const u = new URL(window.location.href);
+        const q = (u.searchParams.get('uid') || '').trim();
+        if (q) return q;
+      } catch (e) {}
+      try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+        if (s && s.userId) return String(s.userId).trim();
+      } catch (e) {}
+      return '';
+    }
+
+    function persistSession(userObj) {
+      me = Object.assign({}, me, userObj || {});
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(me)); } catch (e) {}
+      // URLは変えず、毎回同じURLのまま維持する
+      renderCurrentProfileSummary();
+      updateAdminTabVisibility();
+      if (typeof renderMaintenanceScreen === 'function') renderMaintenanceScreen();
+    }
+
+    // Firestore リアルタイム購読開始
+    function startRealtimeSync() {
+      onSnapshot(collection(db, 'users'), (snap) => {
+        const map = {};
+        snap.forEach(d => {
+          const data = d.data();
+          const uid = String(data.userId || d.id).trim();
+          const admin = isAdminId(uid);
+          map[uid] = Object.assign({}, data, {
+            userId: uid,
+            publicIdLabel: admin ? '管理者' : ('@' + uid),
+            isAdmin: admin,
+            loginCode: data.loginCode || makeLoginCode(uid),
+            closeFriends: Array.isArray(data.closeFriends) ? data.closeFriends : parseCsv(data.closeFriends),
+            blockedUsers: Array.isArray(data.blockedUsers) ? data.blockedUsers : parseCsv(data.blockedUsers),
+            subAccounts: Array.isArray(data.subAccounts) ? data.subAccounts : parseCsv(data.subAccounts),
+            friendsSinceMap: data.friendsSinceMap || {}
+          });
+        });
+        store.users = map;
+        if (me.userId && map[me.userId]) {
+          persistSession(map[me.userId]);
+        }
+        checkBanStatus();
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'follows'), (snap) => {
+        store.follows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'messages'), (snap) => {
+        store.messages = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+        rerenderFromCache();
+        if (currentTab === 'chat' && activeChat) {
+          renderChatMessages(false);
+        }
+      });
+
+      onSnapshot(collection(db, 'groups'), (snap) => {
+        store.groups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'stories'), (snap) => {
+        store.stories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'posts'), (snap) => {
+        store.posts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFeed();
+      });
+
+      onSnapshot(collection(db, 'notes'), (snap) => {
+        store.notes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderNotes();
+      });
+
+      onSnapshot(collection(db, 'timeCapsules'), (snap) => {
+        store.capsules = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'dailySayings'), (snap) => {
+        store.sayings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'reports'), (snap) => {
+        store.reports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderAdmin();
+      });
+
+      onSnapshot(collection(db, 'appNews'), (snap) => {
+        store.news = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'secretEvents'), (snap) => {
+        store.events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'customFeatures'), (snap) => {
+        store.customFeatures = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'featureRequests'), (snap) => {
+        store.featureRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderAdmin();
+      });
+
+      onSnapshot(collection(db, 'birthdayCards'), (snap) => {
+        store.birthdayCards = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'teachersNotes'), (snap) => {
+        store.teachers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(collection(db, 'dailyQuestionAnswers'), (snap) => {
+        store.dailyQuestionAns = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        rerenderFromCache();
+      });
+
+      onSnapshot(doc(db, 'systemConfig', 'maintenance'), (snap) => {
+        const d = snap.exists() ? snap.data() : {};
+        maintenanceState = {
+          active: Boolean(d.active),
+          reason: d.reason || '',
+          endAtMs: Number(d.endAtMs || 0)
+        };
+        renderMaintenanceScreen();
+        if (maintTimerId) clearInterval(maintTimerId);
+        if (maintenanceState.active) {
+          maintTimerId = setInterval(renderMaintenanceScreen, 1000);
+        }
+      });
+    }
+
+    // 初期起動
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const cachedBan = JSON.parse(localStorage.getItem(BAN_CACHE_KEY) || 'null');
+        if (cachedBan && cachedBan.bannedUntil && Date.now() < new Date(cachedBan.bannedUntil).getTime()) {
+          showBanScreen(cachedBan.reason, cachedBan.bannedUntil);
+        }
+      } catch (e) {}
+
+      try {
+        const p = JSON.parse(localStorage.getItem(PIN_KEY) || '[]');
+        pinnedIds = Array.isArray(p) ? p : [];
+      } catch (e) { pinnedIds = []; }
+
+      applyThemeMode();
+      applyAppShortcutIcon();
+      renderQuickLinks();
+      renderAvatarPreviews();
+      updateNotifStatusText();
+      pickNewDailyQuestion();
+      startRealtimeSync();
+
+      // 「毎回新しく入った時に初期の画面出して欲しい」：起動時は毎回利用規約モーダルからスタート
+      // （再ログインやプロフィール保存後の既存機能はそのまま維持）
+      byId('termsModal').classList.remove('hidden');
+      switchTab('profile');
+    });
+
+    window.acceptTerms = function() {
+      byId('termsModal').classList.add('hidden');
+      byId('onboardingModal').classList.remove('hidden');
+      switchTab('profile');
+    };
+
+    window.acceptTermsAndOpenRelogin = function() {
+      byId('termsModal').classList.add('hidden');
+      openReloginModal();
+    };
+
+    window.finishOnboardingToProfile = function() {
+      localStorage.setItem(ONBOARDING_KEY, '1');
+      byId('onboardingModal').classList.add('hidden');
+      switchTab('profile');
+    };
+
+    window.finishOnboardingToRelogin = function() {
+      localStorage.setItem(ONBOARDING_KEY, '1');
+      byId('onboardingModal').classList.add('hidden');
+      openReloginModal();
+    };
+
+    window.openReloginModal = function() {
+      byId('reloginModalInput').value = '';
+      byId('reloginModal').classList.remove('hidden');
+    };
+
+    window.closeReloginModal = function() {
+      byId('reloginModal').classList.add('hidden');
+    };
+
+    window.onRestoreFromReloginModal = function() {
+      const code = byId('reloginModalInput').value.trim();
+      restoreAccountByValue(code, () => closeReloginModal());
+    };
+
+    window.onRestoreByCode = function() {
+      const code = byId('loginCodeRestoreInput').value.trim();
+      restoreAccountByValue(code, () => { byId('loginCodeRestoreInput').value = ''; });
+    };
+
+    function normalizeLoginInput(raw) {
+      return String(raw || '')
+        .trim()
+        .replace(/[Ａ-Ｚａ-ｚ０-９－]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\s+/g, '');
+    }
+
+    function getAllKnownUsers() {
+      let localMap = {};
+      try {
+        localMap = JSON.parse(localStorage.getItem('msfc_local_users_v1') || '{}') || {};
+      } catch (e) {}
+      const merged = Object.assign({}, localMap, store.users || {});
+      const list = Object.values(merged).filter(u => u && u.userId);
+      list.forEach(u => {
+        if (!u.loginCode) u.loginCode = makeLoginCode(u.userId);
+      });
+      return list;
+    }
+
+    function restoreAccountByValue(raw, onDone) {
+      const cleaned = normalizeLoginInput(raw);
+      if (!cleaned) return alert('ログインコードまたは登録済みのGoogleメールアドレスを入力してください。');
+      const upper = cleaned.toUpperCase();
+      const lower = cleaned.toLowerCase();
+      const candidates = getAllKnownUsers();
+      let found = candidates.find(u =>
+        (u.loginCode && normalizeLoginInput(u.loginCode).toUpperCase() === upper) ||
+        (makeLoginCode(u.userId).toUpperCase() === upper) ||
+        String(u.userId || '').toUpperCase() === upper ||
+        (u.email && String(u.email).trim().toLowerCase() === lower)
+      );
+      if (!found && /^MSFC-/i.test(upper)) {
+        const codePart = upper.replace(/^MSFC-/, '');
+        found = candidates.find(u =>
+          String(u.loginCode || '').toUpperCase().endsWith(codePart) ||
+          makeLoginCode(u.userId).toUpperCase().endsWith(codePart)
+        );
+      }
+      if (!found) return alert('該当するアカウントが見つかりません。ログインコード（例: MSFC-XXXXXXXX）やID・Googleメールをご確認ください。');
+      saveLocalUserBackup(found);
+      persistSession(found);
+      if (checkBanStatus()) return;
+      fillProfileInputs();
+      renderAvatarPreviews();
+      if (onDone) onDone();
+      alert(found.userName + ' のアカウントに復帰しました！');
+      switchTab('home');
+    }
+
+    function updateAdminTabVisibility() {
+      byId('tabAdmin').classList.toggle('hidden', !Boolean(me.isAdmin));
+    }
+
+    window.switchTab = function(tab) {
+      currentTab = tab;
+      ['homeView', 'cityView', 'feedView', 'teachersView', 'chatView', 'notesView', 'adminView', 'profileView'].forEach(id => byId(id).classList.add('hidden'));
+      ['tabHome', 'tabCity', 'tabFeed', 'tabTeachers', 'tabNotes', 'tabAdmin', 'tabProfile'].forEach(id => byId(id).classList.remove('active'));
+      const map = {
+        home: ['homeView', 'tabHome'],
+        city: ['cityView', 'tabCity'],
+        feed: ['feedView', 'tabFeed'],
+        teachers: ['teachersView', 'tabTeachers'],
+        notes: ['notesView', 'tabNotes'],
+        admin: ['adminView', 'tabAdmin'],
+        profile: ['profileView', 'tabProfile']
+      };
+      if (map[tab]) {
+        byId(map[tab][0]).classList.remove('hidden');
+        if (map[tab][1]) byId(map[tab][1]).classList.add('active');
+      }
+      if (tab === 'feed') rerenderFeed();
+      else if (tab === 'notes') rerenderNotes();
+      else rerenderFromCache();
+    };
+
+    function renderCurrentProfileSummary() {
+      setAvatarElement(byId('currentProfAvatar'), me.icon, false);
+      byId('currentProfName').innerHTML = me.userName
+        ? (escapeHtml(me.userName) + (me.isAdmin ? '<span class="admin-check">管理者 ✓</span>' : '') + ' <span class="badge-tag">' + escapeHtml(me.title || 'フレンズメンバー') + '</span>')
+        : 'プロフィール未設定';
+      byId('currentProfMeta').textContent = me.userId
+        ? ('表示ID: ' + (me.publicIdLabel || ('@' + me.userId)) + ' / 誕生日: ' + (me.birthday || '未設定') + ' / Googleメール: ' + (me.email || '未設定') + ' / ログインコード: ' + (me.loginCode || ''))
+        : '下のフォームからID・名前・誕生日・Googleメールアドレスを保存してください';
+      byId('currentProfBio').textContent = me.bio || '';
+    }
+
+    window.openCodeBackupModal = function(forceShow) {
+      if (!me.loginCode && !forceShow) return;
+      byId('modalCodePasteExample').textContent =
+        'My Secret Friends Chat ログインコード：' + (me.loginCode || 'MSFC-XXXXXXXX') + '（ユーザー名：' + (me.userName || '未設定') + '）';
+      byId('codeBackupModal').classList.remove('hidden');
+    };
+
+    window.closeCodeBackupModal = function() {
+      byId('codeBackupModal').classList.add('hidden');
+      switchTab('home');
+    };
+
+    async function copyTextSafe(text) {
+      const val = String(text || '');
+      if (!val) return false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(val);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    window.copyTextValue = async function(text, label) {
+      const ok = await copyTextSafe(text);
+      if (ok) {
+        alert((label || 'テキスト') + 'をコピーしました:
+' + text);
+      } else {
+        prompt('以下を手動でコピーしてください:', text);
+      }
+    };
+
+    window.copyOnlyLoginCodeValue = async function() {
+      if (!me.loginCode) return;
+      const ok = await copyTextSafe(me.loginCode);
+      if (ok) {
+        alert('ログインコード「' + me.loginCode + '」をコピーしました。');
+      } else {
+        prompt('ログインコードをコピーしてください:', me.loginCode);
+      }
+    };
+
+    window.copyMemoFormattedCode = async function() {
+      const txt = 'My Secret Friends Chat ログインコード：' + (me.loginCode || '') + '（ユーザー名：' + (me.userName || '') + '）';
+      const ok = await copyTextSafe(txt);
+      if (ok) {
+        alert('メモ用テキストをコピーしました:\n' + txt);
+      } else {
+        prompt('メモ用テキストをコピーしてください:', txt);
+      }
+    };
+
+    function fillProfileInputs() {
+      byId('myIdInput').value = me.userId || '';
+      byId('myNameInput').value = me.userName || '';
+      byId('myBioInput').value = me.bio || '';
+      byId('myEmailInput').value = me.email || '';
+      byId('myBirthdayInput').value = me.birthday || '';
+      byId('myPrivateCheck').checked = Boolean(me.isPrivate);
+      renderCurrentProfileSummary();
+    }
+
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(label + '（通信がタイムアウトしました）')), ms))
+      ]);
+    }
+
+    function saveLocalUserBackup(userDoc) {
+      try {
+        const key = 'msfc_local_users_v1';
+        const map = JSON.parse(localStorage.getItem(key) || '{}');
+        map[userDoc.userId] = userDoc;
+        localStorage.setItem(key, JSON.stringify(map));
+        store.users[userDoc.userId] = Object.assign({}, store.users[userDoc.userId] || {}, userDoc);
+      } catch (e) {}
+    }
+
+    function removeLocalUserBackup(uid) {
+      try {
+        const key = 'msfc_local_users_v1';
+        const map = JSON.parse(localStorage.getItem(key) || '{}');
+        delete map[uid];
+        localStorage.setItem(key, JSON.stringify(map));
+        delete store.users[uid];
+      } catch (e) {}
+    }
+
+    window.openSaveCompleteModal = function(userObj) {
+      byId('saveCompleteSummary').innerHTML =
+        '<div><b>名前:</b> ' + escapeHtml(userObj.userName) + '</div>' +
+        '<div><b>ID:</b> @' + escapeHtml(userObj.userId) + '</div>' +
+        '<div><b>ログインコード:</b> ' + escapeHtml(userObj.loginCode) + '</div>';
+      byId('saveCompleteModal').classList.remove('hidden');
+    };
+
+    window.closeSaveCompleteModal = function() {
+      byId('saveCompleteModal').classList.add('hidden');
+      switchTab('home');
+    };
+
+    window.openCodeBackupFromComplete = function() {
+      byId('saveCompleteModal').classList.add('hidden');
+      openCodeBackupModal(true);
+    };
+
+    window.saveProfile = async function() {
+      const prevId = me.userId || '';
+      const id = byId('myIdInput').value.trim();
+      const name = byId('myNameInput').value.trim();
+      const bio = byId('myBioInput').value.trim();
+      const email = byId('myEmailInput').value.trim().toLowerCase();
+      const birthday = byId('myBirthdayInput').value.trim();
+      const isPrivate = Boolean(byId('myPrivateCheck').checked);
+
+      if (!id || !name) return alert('IDと名前の両方を入力してください。');
+      if (!birthday) return alert('誕生日は必須入力です。');
+      if (!email || !isValidEmail(email)) return alert('Googleメールアドレス（アカウント復帰用）は必須入力です。');
+
+      const existingTarget = store.users[id];
+      if (existingTarget && existingTarget.isBanned) return checkBanStatus();
+      if (prevId && store.users[prevId] && store.users[prevId].isBanned) return checkBanStatus();
+      if (prevId && prevId !== id && existingTarget) return alert('その新しいIDは既に使われています。');
+
+      byId('profileStatus').textContent = '保存中...';
+      const loginCode = makeLoginCode(id);
+      const prevSubs = (existingTarget?.subAccounts || (prevId && store.users[prevId]?.subAccounts) || me.subAccounts || []);
+      const userDoc = {
+        userId: id,
+        userName: name,
+        icon: me.icon || '',
+        bio,
+        email,
+        birthday,
+        isPrivate,
+        loginCode,
+        title: isAdminId(id) ? '管理者' : (existingTarget?.title || 'フレンズメンバー'),
+        closeFriends: existingTarget?.closeFriends || me.closeFriends || [],
+        blockedUsers: existingTarget?.blockedUsers || me.blockedUsers || [],
+        friendsSinceMap: existingTarget?.friendsSinceMap || me.friendsSinceMap || {},
+        subAccounts: prevSubs,
+        isBanned: existingTarget?.isBanned || false,
+        banReason: existingTarget?.banReason || '',
+        bannedUntil: existingTarget?.bannedUntil || '',
+        lastSeenMs: Date.now()
+      };
+
+      try {
+        await withTimeout(setDoc(doc(db, 'users', id), userDoc, { merge: true }), 8000, 'Firestore保存');
+        if (prevId && prevId !== id && store.users[prevId]) {
+          await withTimeout(deleteDoc(doc(db, 'users', prevId)), 5000, '旧ID削除').catch(() => {});
+        }
+        saveLocalUserBackup(userDoc);
+        persistSession(userDoc);
+        renderAvatarPreviews();
+        byId('profileStatus').textContent = '保存しました（ログインコード: ' + loginCode + '）';
+        openSaveCompleteModal(userDoc);
+      } catch (err) {
+        console.error(err);
+        // 端末内にもバックアップ保存してアプリ利用を継続できるようにしつつ、Firestoreエラー理由を案内
+        saveLocalUserBackup(userDoc);
+        persistSession(userDoc);
+        renderAvatarPreviews();
+        byId('profileStatus').textContent = '端末保存完了（クラウド同期エラー: ' + (err?.code || err?.message || err) + '）';
+        alert('クラウド（Firestore）への保存でエラーが出ましたが、端末内に保存しました。
+Firestoreのルールまたは通信を確認してください。
+詳細: ' + (err?.message || err));
+        openSaveCompleteModal(userDoc);
+      }
+    };
+
+    window.onCreateSubAccount = async function() {
+      const sId = byId('subIdInput').value.trim();
+      const sName = byId('subNameInput').value.trim();
+      if (!me.userId || !sId || !sName) return alert('メインID・サブ垢ID・サブ垢名を入力してください。');
+      if (me.userId === sId) return alert('メインIDと別のサブ垢IDを指定してください。');
+
+      const nextSubs = Array.from(new Set([...(me.subAccounts || []), sId]));
+      await setDoc(doc(db, 'users', me.userId), { subAccounts: nextSubs }, { merge: true });
+      const subDoc = {
+        userId: sId,
+        userName: sName,
+        icon: me.icon || '',
+        bio: me.bio || '',
+        email: me.email || '',
+        birthday: me.birthday || '2010-01-01',
+        isPrivate: false,
+        loginCode: makeLoginCode(sId),
+        title: 'サブ垢メンバー',
+        closeFriends: [],
+        blockedUsers: [],
+        friendsSinceMap: {},
+        subAccounts: [me.userId],
+        isBanned: false,
+        lastSeenMs: Date.now()
+      };
+      await setDoc(doc(db, 'users', sId), subDoc, { merge: true });
+      byId('subIdInput').value = '';
+      byId('subNameInput').value = '';
+      persistSession(subDoc);
+      fillProfileInputs();
+      switchTab('home');
+    };
+
+    window.switchToAccount = function(uid) {
+      const target = store.users[uid];
+      if (!target) return;
+      persistSession(target);
+      fillProfileInputs();
+      renderAvatarPreviews();
+      rerenderFromCache();
+    };
+
+    function renderSubAccounts(subs) {
+      const el = byId('subAccountsList');
+      if (!subs || !subs.length) { el.innerHTML = '<span class="muted">サブ垢はありません</span>'; return; }
+      el.innerHTML = subs.map(sid => '<button class="mini-chip" onclick="switchToAccount(\'' + escapeJs(sid) + '\')">切替: ' + escapeHtml(sid) + '</button>').join('');
+    }
+
+    window.onDeleteMyAccount = async function() {
+      if (!me.userId) return alert('削除するアカウントがありません。');
+      if (!confirm('本当に削除しますか？この操作は元に戻せません。')) return;
+      const uid = me.userId;
+      try {
+        await withTimeout(deleteDoc(doc(db, 'users', uid)), 8000, 'Firestore削除');
+      } catch (err) {
+        console.error(err);
+        alert('クラウド（Firestore）側の削除でエラーが出ましたが、端末内のセッション・データ削除を進めます。
+詳細: ' + (err?.message || err));
+      }
+      removeLocalUserBackup(uid);
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      // URLは変えず、毎回同じURLのまま維持する
+      me = { userId: '', publicIdLabel: '', userName: '', icon: '', bio: '', email: '', closeFriends: [], blockedUsers: [], isPrivate: false, title: '', birthday: '', subAccounts: [], loginCode: '', isAdmin: false, isBanned: false, banReason: '', bannedUntil: '', friendsSinceMap: {} };
+      fillProfileInputs();
+      renderAvatarPreviews();
+      byId('profileStatus').textContent = 'アカウントを削除しました。';
+      alert('アカウントを削除しました。');
+    };
+
+    // テーマ・通知・花火・クイックリンク
+    window.setThemeMode = function(mode) { localStorage.setItem(THEME_KEY, mode); applyThemeMode(); };
+    function applyThemeMode() {
+      const mode = localStorage.getItem(THEME_KEY) || 'dark';
+      document.body.classList.remove('theme-light', 'theme-purple', 'theme-ocean', 'theme-sunset', 'theme-forest');
+      if (mode !== 'dark') document.body.classList.add('theme-' + mode);
+    }
+
+    window.enableAppNotifications = function() {
+      localStorage.setItem(NOTIF_KEY, '1');
+      if ('Notification' in window && Notification.permission !== 'granted') {
+        Notification.requestPermission().then(updateNotifStatusText);
+      } else updateNotifStatusText();
+    };
+    window.disableAppNotifications = function() { localStorage.setItem(NOTIF_KEY, '0'); updateNotifStatusText(); };
+    function updateNotifStatusText() {
+      byId('notifStatusText').textContent = localStorage.getItem(NOTIF_KEY) === '1' ? '通知: オン' : '通知: オフ';
+    }
+    function sendBrowserNotification(title, body) {
+      if (localStorage.getItem(NOTIF_KEY) === '1' && 'Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body, icon: DEFAULT_NEON_ICON }); } catch (e) {}
+      }
+    }
+
+    function launchFireworks() {
+      const canvas = byId('fireworksCanvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+      const particles = [];
+      const colors = ['#5be4ff', '#a855f7', '#f43f5e', '#facc15', '#34d399'];
+      for (let b = 0; b < 5; b++) {
+        const cx = canvas.width * (0.2 + Math.random() * 0.6);
+        const cy = canvas.height * (0.18 + Math.random() * 0.35);
+        const col = colors[b % colors.length];
+        for (let i = 0; i < 36; i++) {
+          const ang = (Math.PI * 2 * i) / 36;
+          const spd = 2 + Math.random() * 4.5;
+          particles.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, alpha: 1, color: col });
+        }
+      }
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= 0.018;
+          if (p.alpha > 0) {
+            ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+        frame++;
+        if (frame < 65) requestAnimationFrame(tick);
+        else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function getQuickLinks() {
+      try {
+        const l = JSON.parse(localStorage.getItem(QUICK_LINKS_KEY) || 'null');
+        if (Array.isArray(l)) return l;
+      } catch (e) {}
+      return [{ label: 'Classroom', url: 'https://classroom.google.com/' }];
+    }
+    function saveQuickLinks(l) { localStorage.setItem(QUICK_LINKS_KEY, JSON.stringify(l)); }
+    window.presetQuickLink = function(label, url) { byId('quickLabelInput').value = label; byId('quickUrlInput').value = url; addQuickLink(); };
+    window.addQuickLink = function() {
+      const label = byId('quickLabelInput').value.trim();
+      const url = byId('quickUrlInput').value.trim();
+      if (!label || !url) return;
+      const list = getQuickLinks(); list.push({ label, url }); saveQuickLinks(list);
+      byId('quickLabelInput').value = ''; byId('quickUrlInput').value = '';
+      renderQuickLinks();
+    };
+    window.removeQuickLink = function(idx) { const list = getQuickLinks(); list.splice(idx, 1); saveQuickLinks(list); renderQuickLinks(); };
+    function renderQuickLinks() {
+      const list = getQuickLinks();
+      byId('quickLinksBar').innerHTML = list.map(i =>
+        '<button class="mini-chip" onclick="window.open(\'' + escapeJs(i.url) + '\', \'_blank\', \'noopener\')">' + escapeHtml(i.label) + '</button>'
+      ).join('');
+      byId('quickLinksManageList').innerHTML = list.length ? list.map((i, idx) =>
+        '<div class="user-row"><div><b>' + escapeHtml(i.label) + '</b> <span class="muted">' + escapeHtml(i.url) + '</span></div><button class="btn-danger" onclick="removeQuickLink(' + idx + ')">削除</button></div>'
+      ).join('') : '<span class="muted">ボタンはありません</span>';
+    }
+
+    function applyAppShortcutIcon() {
+      document.title = APP_NAME;
+      byId('appleTouchIconLink').href = DEFAULT_NEON_ICON;
+      byId('faviconLink').href = DEFAULT_NEON_ICON;
+    }
+
+    function setAvatarElement(el, iconVal, hasActiveStory) {
+      if (!el) return;
+      el.classList.toggle('story-active', Boolean(hasActiveStory));
+      const src = (iconVal && String(iconVal).startsWith('data:image')) ? iconVal : DEFAULT_NEON_ICON;
+      el.innerHTML = '<img src="' + src + '">';
+    }
+
+    function renderAvatarHtml(iconVal, hasActiveStory, sizePx) {
+      const sz = sizePx || 40;
+      const cls = hasActiveStory ? 'avatar-circle story-active' : 'avatar-circle';
+      const src = (iconVal && String(iconVal).startsWith('data:image')) ? iconVal : DEFAULT_NEON_ICON;
+      return '<div class="' + cls + '" style="width:' + sz + 'px;height:' + sz + 'px;"><img src="' + src + '"></div>';
+    }
+
+    function renderAvatarPreviews() {
+      setAvatarElement(byId('topAvatar'), me.icon, false);
+      setAvatarElement(byId('editAvatarPreview'), me.icon, false);
+      setAvatarElement(byId('currentProfAvatar'), me.icon, false);
+    }
+
+    window.clearAvatarPhoto = function() { me.icon = ''; renderAvatarPreviews(); };
+
+    function compressImageFile(file, maxWidth, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const w = img.width || maxWidth;
+          const h = img.height || maxWidth;
+          const scale = Math.min(1, maxWidth / w);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.onSelectAvatarFile = (ev) => { const f = ev.target.files?.[0]; if (f) compressImageFile(f, 320, 0.88, d => { me.icon = d; renderAvatarPreviews(); }); };
+    window.onSelectChatPhoto = (ev) => { const f = ev.target.files?.[0]; if (f) compressImageFile(f, 1280, 0.85, d => { pendingChatImage = d; byId('photoPreviewImg').src = d; byId('photoPreviewWrap').classList.remove('hidden'); }); };
+    window.clearPhoto = () => { pendingChatImage = ''; byId('photoPreviewImg').src = ''; byId('photoPreviewWrap').classList.add('hidden'); };
+    window.onSelectStoryPhoto = (ev) => { const f = ev.target.files?.[0]; if (f) compressImageFile(f, 1280, 0.85, d => { pendingStoryImage = d; byId('storyPhotoStatus').textContent = '写真選択済み'; }); };
+    window.onSelectPostPhoto = (ev) => { const f = ev.target.files?.[0]; if (f) compressImageFile(f, 1280, 0.85, d => { pendingPostImage = d; byId('postPhotoStatus').textContent = '写真選択済み'; }); };
+    window.onSelectTeachersPhoto = (ev) => { const f = ev.target.files?.[0]; if (f) compressImageFile(f, 1280, 0.85, d => { pendingTeachersImage = d; byId('teachersPhotoStatus').textContent = '写真選択済み'; }); };
+    window.openImageLightbox = (src) => { if (!src) return; byId('lightboxImg').src = src; byId('imageLightboxModal').classList.remove('hidden'); };
+    window.closeImageLightbox = () => byId('imageLightboxModal').classList.add('hidden');
+
+    function nameWithBadgeHtml(name, isAdmin) {
+      return escapeHtml(name) + (isAdmin ? '<span class="admin-check">管理者 ✓</span>' : '');
+    }
+
+    // ラグさ軽減：短時間に複数回呼ばれた再描画をフレーム単位にまとめてUIのカクつきを抑制
+    let _rerenderRafId = null;
+    window.rerenderFromCache = function() {
+      if (_rerenderRafId !== null) return;
+      _rerenderRafId = requestAnimationFrame(() => {
+        _rerenderRafId = null;
+        _rerenderFromCacheNow();
+      });
+    };
+
+    function _rerenderFromCacheNow() {
+      const nowMs = Date.now();
+      const q = (byId('searchInput')?.value || '').trim().toLowerCase();
+      const myU = store.users[me.userId] || me;
+      const closeSet = new Set(myU.closeFriends || []);
+
+      const outgoing = {};
+      const incomingPending = {};
+      const acceptedSet = new Set();
+      const sinceMap = Object.assign({}, myU.friendsSinceMap || {});
+
+      store.follows.forEach(f => {
+        if (!f.fromId || !f.toId) return;
+        if (f.fromId === me.userId) {
+          outgoing[f.toId] = f.status;
+          if (f.status === 'accepted') {
+            acceptedSet.add(f.toId);
+            if (!sinceMap[f.toId] && f.createdAt) sinceMap[f.toId] = f.createdAt;
+          }
+        }
+        if (f.toId === me.userId && f.status === 'pending') {
+          incomingPending[f.fromId] = true;
+        }
+      });
+
+      const unreadByFriend = {};
+      const msgCounts = {};
+      const msgSentMap = {};
+      store.messages.forEach(m => {
+        if (m.deleted) return;
+        if (m.fromId) msgSentMap[m.fromId] = (msgSentMap[m.fromId] || 0) + 1;
+        if (m.groupId) return;
+        if (m.fromId === me.userId && m.toId && m.toId !== me.userId && !isBlockedEitherWay(me.userId, m.toId)) {
+          msgCounts[m.toId] = (msgCounts[m.toId] || 0) + 1;
+        } else if (m.toId === me.userId && m.fromId && m.fromId !== me.userId && !isBlockedEitherWay(me.userId, m.fromId)) {
+          msgCounts[m.fromId] = (msgCounts[m.fromId] || 0) + 1;
+          if (!m.isRead) unreadByFriend[m.fromId] = (unreadByFriend[m.fromId] || 0) + 1;
+        }
+      });
+
+      const activeStoryUsers = {};
+      cachedStories = store.stories.filter(s => {
+        const t = new Date(s.createdAt || s.createdAtMs || 0).getTime();
+        if (isNaN(t) || (nowMs - t) > DAY_MS) return false;
+        if (isBlockedEitherWay(me.userId, s.userId)) return false;
+        const allowed = parseCsv(s.allowedUsers);
+        if (allowed.length > 0 && s.userId !== me.userId && !allowed.includes(me.userId)) return false;
+        activeStoryUsers[s.userId] = true;
+        return true;
+      }).map(s => {
+        const lu = store.users[s.userId];
+        return Object.assign({}, s, {
+          userName: lu ? lu.userName : s.userName,
+          icon: lu?.icon || s.icon,
+          isAdmin: isAdminId(s.userId)
+        });
+      }).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+      const sayingByUser = {};
+      const sayings = store.sayings.filter(s => {
+        const t = new Date(s.updatedAt || s.updatedAtMs || 0).getTime();
+        if (!s.userId || !s.saying || isNaN(t) || (nowMs - t) > DAY_MS) return false;
+        if (s.userId !== me.userId && !acceptedSet.has(s.userId)) return false;
+        if (isBlockedEitherWay(me.userId, s.userId)) return false;
+        sayingByUser[s.userId] = s.saying;
+        return true;
+      }).sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+
+      const unreadSum = Object.values(unreadByFriend).reduce((a, b) => a + b, 0);
+      if (lastSeenUnreadTotal >= 0 && unreadSum > lastSeenUnreadTotal) {
+        sendBrowserNotification('My Secret Friends Chat', '新しいチャットメッセージが届いています');
+      }
+      lastSeenUnreadTotal = unreadSum;
+
+      if (lastSeenNewsCount >= 0 && store.news.length > lastSeenNewsCount) {
+        sendBrowserNotification('My Secret Friends Chat', '新しいアプリ内ニュースが公開されました');
+        launchFireworks();
+      }
+      lastSeenNewsCount = store.news.length;
+
+      // 誕生日お祝いモーダル
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (me.birthday && isBirthdayToday(me.birthday) && localStorage.getItem(BDAY_SHOWN_KEY) !== todayKey) {
+        localStorage.setItem(BDAY_SHOWN_KEY, todayKey);
+        byId('birthdayCelebSub').textContent = me.userName + 'さん、お誕生日おめでとうございます！';
+        const myCards = store.birthdayCards.filter(c => c.toId === me.userId);
+        byId('birthdayCardsReceivedList').innerHTML = myCards.length
+          ? myCards.map(c => '<div class="post-card"><b>' + escapeHtml(c.fromName) + 'からのカード:</b><div style="margin-top:4px;">' + escapeHtml(c.message) + '</div></div>').join('')
+          : '<div class="muted" style="text-align:center;">友達からのメッセージカードが届くとここに表示されます</div>';
+        byId('birthdayCelebModal').classList.remove('hidden');
+        launchFireworks();
+      }
+
+      const searchList = Object.values(store.users)
+        .filter(u => u.userId && u.userId !== me.userId)
+        .filter(u => !isBlockedEitherWay(me.userId, u.userId))
+        .filter(u => outgoing[u.userId] === 'accepted' || outgoing[u.userId] === 'pending')
+        .filter(u => {
+          if (!q) return true;
+          return (!u.isAdmin && u.userId.toLowerCase().includes(q)) ||
+            (u.userName || '').toLowerCase().includes(q) ||
+            (u.bio || '').toLowerCase().includes(q);
+        })
+        .map(u => Object.assign({}, u, {
+          followStatus: outgoing[u.userId] || 'none',
+          unread: unreadByFriend[u.userId] || 0,
+          isPinned: pinnedIds.includes(u.userId),
+          isCloseFriend: closeSet.has(u.userId),
+          hasActiveStory: Boolean(activeStoryUsers[u.userId]),
+          daysTogether: calcDaysSince(sinceMap[u.userId]),
+          saying: sayingByUser[u.userId] || '',
+          msgCount: msgCounts[u.userId] || 0,
+          isBirthdayToday: isBirthdayToday(u.birthday)
+        }))
+        .sort((a, b) => (a.isPinned !== b.isPinned ? (a.isPinned ? -1 : 1) : a.userName.localeCompare(b.userName, 'ja')));
+
+      cachedCityHouses = searchList.filter(u => u.followStatus === 'accepted');
+
+      // バナー類
+      const bdayFriends = cachedCityHouses.filter(u => u.isBirthdayToday);
+      byId('birthdayFriendsBanner').classList.toggle('hidden', !bdayFriends.length);
+      if (bdayFriends.length) {
+        byId('birthdayFriendsBanner').innerHTML = '<div class="section-title"><span>今日が誕生日の友達</span></div>' +
+          bdayFriends.map(f => '<div class="user-row"><div><b>' + nameWithBadgeHtml(f.userName, f.isAdmin) + '</b> が今日誕生日です！</div><button class="btn-primary" onclick="openVisitModalById(\'' + escapeJs(f.userId) + '\')">お祝いカードを送る</button></div>').join('');
+      }
+
+      const annList = [];
+      sinceMap && Object.keys(sinceMap).forEach(fid => {
+        const days = calcDaysSince(sinceMap[fid]);
+        if (days && days % 30 === 0 && acceptedSet.has(fid)) {
+          annList.push(((store.users[fid]?.userName) || fid) + 'さんと友達になって ' + days + ' 日目です');
+        }
+      });
+      byId('anniversaryBanner').classList.toggle('hidden', !annList.length);
+      if (annList.length) byId('anniversaryBanner').innerHTML = '<b>' + escapeHtml(annList.join(' / ')) + '</b>';
+
+      const activeEv = store.events.find(ev => ev.active);
+      byId('secretEventBanner').classList.toggle('hidden', !activeEv);
+      if (activeEv) {
+        byId('secretEventBanner').innerHTML = '<div class="section-title"><span>シークレットイベント開催中: ' + escapeHtml(activeEv.title) + '</span></div><div class="muted">' + escapeHtml(activeEv.description || '') + ' (' + escapeHtml(activeEv.startAt || '') + ')</div>';
+      }
+
+      renderStories(cachedStories);
+      renderSayings(sayings);
+
+      const dqList = store.dailyQuestionAns.filter(a => {
+        const t = new Date(a.createdAt || a.createdAtMs || 0).getTime();
+        return !isNaN(t) && (nowMs - t) <= DAY_MS && !isBlockedEitherWay(me.userId, a.userId);
+      }).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      byId('dailyQuestionAnswersList').innerHTML = dqList.length
+        ? dqList.map(a => '<div class="user-row"><div class="user-info">' + renderAvatarHtml(store.users[a.userId]?.icon || a.icon, false, 34) + '<div><div class="user-name">' + nameWithBadgeHtml(store.users[a.userId]?.userName || a.userName, isAdminId(a.userId)) + ' <span class="muted">(' + escapeHtml(a.question) + ')</span></div><div>' + escapeHtml(a.answer) + '</div></div></div><span class="muted">' + formatTime(a.createdAt) + '</span></div>').join('')
+        : '<span class="muted">まだ公開された回答はありません</span>';
+
+      const reqs = Object.keys(incomingPending).filter(fid => !isBlockedEitherWay(me.userId, fid)).map(fid => store.users[fid] || { userId: fid, publicIdLabel: '@' + fid, userName: fid });
+      byId('requestsCard').classList.toggle('hidden', !reqs.length);
+      byId('requestsList').innerHTML = reqs.map(r =>
+        '<div class="user-row"><div class="user-info">' + renderAvatarHtml(r.icon, false, 38) + '<div><div class="user-name">' + nameWithBadgeHtml(r.userName, r.isAdmin) + '</div><div class="muted">' + escapeHtml(r.publicIdLabel || ('@' + r.userId)) + '</div></div></div><div class="row"><button class="btn-green" onclick="handleRequest(\'' + escapeJs(r.userId) + '\', true)">承認</button><button class="btn-danger" onclick="handleRequest(\'' + escapeJs(r.userId) + '\', false)">辞退</button></div></div>'
+      ).join('');
+
+      const topFriends = cachedCityHouses.map(f => ({
+        userId: f.userId, userName: f.userName, icon: f.icon, title: f.title, isAdmin: f.isAdmin,
+        lastSeen: f.lastSeenMs ? new Date(f.lastSeenMs).toISOString() : '',
+        count: f.msgCount, unread: f.unread, isPinned: f.isPinned, isCloseFriend: f.isCloseFriend,
+        hasActiveStory: f.hasActiveStory, daysTogether: f.daysTogether
+      })).sort((a, b) => (a.isPinned !== b.isPinned ? (a.isPinned ? -1 : 1) : b.count - a.count)).slice(0, 8);
+
+      renderTopFriends(topFriends);
+      renderUsers(searchList);
+
+      const myGroups = store.groups.filter(g => me.userId && ((g.members || []).includes(me.userId) || g.ownerId === me.userId));
+      renderGroups(myGroups);
+      renderCityHouses(cachedCityHouses);
+      renderTargetSelectors(cachedCityHouses, myGroups);
+
+      const myGroupMap = {};
+      myGroups.forEach(g => { myGroupMap[g.groupId] = g.groupName; });
+      const visibleTeachers = store.teachers.filter(item =>
+        item.fromId === me.userId ||
+        (item.targetType === 'dm' && item.targetId === me.userId) ||
+        (item.targetType === 'group' && myGroupMap[item.targetId])
+      ).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)).map(item => Object.assign({}, item, {
+        targetLabel: item.targetType === 'group'
+          ? ('グループ: ' + (myGroupMap[item.targetId] || item.targetId))
+          : ('個人: ' + (store.users[item.targetId]?.userName || item.targetId))
+      }));
+      renderTeachersList(visibleTeachers);
+
+      const myCapsules = store.capsules.filter(c => c.fromId === me.userId || c.toId === me.userId)
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0))
+        .map(c => {
+          const unlocked = isCapsuleUnlocked(c.openDate);
+          return Object.assign({}, c, {
+            fromName: store.users[c.fromId]?.userName || c.fromId,
+            toName: store.users[c.toId]?.userName || c.toId,
+            unlocked,
+            message: unlocked ? c.message : ('開封日（' + c.openDate + '）になるまで中身は見られません')
+          });
+        });
+      renderCapsules(myCapsules);
+
+      const cf = store.customFeatures.slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      byId('customFeaturesCard').classList.toggle('hidden', !cf.length);
+      byId('customFeaturesList').innerHTML = cf.map(f => '<div class="note-card"><b>' + escapeHtml(f.title) + '</b> <span class="badge-tag">' + escapeHtml(f.badgeText || 'NEW') + '</span><div class="muted" style="margin-top:4px;">' + escapeHtml(f.description) + '</div></div>').join('');
+
+      // アワード＆ニュース
+      const postCountMap = {};
+      store.posts.forEach(p => { if (p.userId) postCountMap[p.userId] = (postCountMap[p.userId] || 0) + 1; });
+      let topTalker = { name: '-', score: 0 };
+      let topCreator = { name: '-', score: 0 };
+      Object.values(store.users).forEach(u => {
+        if ((msgSentMap[u.userId] || 0) >= topTalker.score) topTalker = { name: u.userName, score: msgSentMap[u.userId] || 0 };
+        if ((postCountMap[u.userId] || 0) >= topCreator.score) topCreator = { name: u.userName, score: postCountMap[u.userId] || 0 };
+      });
+      const sortedNews = store.news.slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      byId('awardsBox').innerHTML = '<div class="user-row"><div><b>Friends Chat Awards</b> · チャット部門: ' + escapeHtml(topTalker.name) + ' (' + topTalker.score + '件) / 投稿部門: ' + escapeHtml(topCreator.name) + ' (' + topCreator.score + '件)</div></div>';
+      byId('newsList').innerHTML = sortedNews.length
+        ? sortedNews.map(n => '<div class="note-card"><b>[' + escapeHtml(n.type || 'ニュース') + '] ' + escapeHtml(n.title) + '</b><div class="muted" style="margin-top:4px;">' + escapeHtml(n.body) + '</div></div>').join('')
+        : '<span class="muted">アプリ内ニュースはありません</span>';
+
+      const blocked = (myU.blockedUsers || []).map(bid => ({ userId: bid, userName: store.users[bid]?.userName || bid }));
+      byId('blockedList').innerHTML = blocked.length
+        ? blocked.map(b => '<div class="user-row"><div><b>' + escapeHtml(b.userName) + '</b></div><button class="btn-ghost" onclick="onToggleBlock(\'' + escapeJs(b.userId) + '\')">解除</button></div>').join('')
+        : '<span class="muted">ブロック中のユーザーはいません</span>';
+
+      renderSubAccounts(myU.subAccounts || []);
+      rerenderAdmin();
+    };
+
+    window.closeBirthdayCelebModal = () => byId('birthdayCelebModal').classList.add('hidden');
+    window.pickNewDailyQuestion = () => {
+      currentDailyQuestion = RANDOM_QUESTIONS[Math.floor(Math.random() * RANDOM_QUESTIONS.length)];
+      byId('homeDailyQuestionTitle').textContent = 'Q. ' + currentDailyQuestion;
+    };
+
+    window.onSubmitHomeDailyQuestion = async function() {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      if (checkBanStatus()) return;
+      const ans = byId('homeDailyQuestionInput').value.trim();
+      if (!ans) return;
+      byId('homeDailyQuestionInput').value = '';
+      await addDoc(collection(db, 'dailyQuestionAnswers'), {
+        userId: me.userId, userName: me.userName, icon: me.icon || '',
+        question: currentDailyQuestion, answer: ans,
+        createdAt: new Date().toISOString(), createdAtMs: Date.now()
+      });
+    };
+
+    function renderCityHouses(houses) {
+      const el = byId('cityWorldMap');
+      if (!houses.length) {
+        el.innerHTML = '<div class="muted" style="padding:14px;">友達を追加すると、Secret City に友達のお家が建ちます。</div>';
+        return;
+      }
+      el.innerHTML = houses.map(h => {
+        const sub = h.saying || (h.daysTogether ? ('友達になって' + h.daysTogether + '日目') : h.publicIdLabel);
+        return (
+          '<div class="house-plot">' +
+            '<div class="speech-bubble"><div>' + nameWithBadgeHtml(h.userName, h.isAdmin) + ' <span style="font-weight:500;">' + escapeHtml(h.publicIdLabel) + '</span></div><div style="font-size:10px; font-weight:500; color:var(--muted);">' + escapeHtml(sub) + '</div></div>' +
+            '<div class="house-roof"></div>' +
+            '<div class="house-body">' + renderAvatarHtml(h.icon, h.hasActiveStory, 44) + '</div>' +
+            '<button class="btn-primary" onclick="openVisitModalById(\'' + escapeJs(h.userId) + '\')">訪問</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    window.openVisitModalById = function(uid) {
+      const target = cachedCityHouses.find(u => u.userId === uid);
+      if (!target) return;
+      activeVisitFriend = target;
+      setAvatarElement(byId('visitAvatar'), target.icon, target.hasActiveStory);
+      byId('visitName').innerHTML = nameWithBadgeHtml(target.userName, target.isAdmin);
+      byId('visitMeta').textContent = target.publicIdLabel + ' · ' + (target.title || 'フレンズメンバー') + (target.daysTogether ? (' · 友達になって' + target.daysTogether + '日目') : '');
+      byId('visitBioBox').innerHTML = '<div><b>自己紹介:</b> ' + escapeHtml(target.bio || '未設定') + '</div><div class="muted" style="margin-top:4px;">誕生日: ' + escapeHtml(target.birthday || '未設定') + (target.saying ? (' / 今日の一言: ' + escapeHtml(target.saying)) : '') + '</div>';
+      byId('visitCardInput').value = '';
+      byId('visitHouseModal').classList.remove('hidden');
+    };
+    window.closeVisitModal = () => byId('visitHouseModal').classList.add('hidden');
+    window.visitActionChat = () => { if (!activeVisitFriend) return; const f = activeVisitFriend; closeVisitModal(); openDmChat(f.userId, f.userName, f.icon, f.lastSeen, f.hasActiveStory); };
+    window.visitActionCapsule = () => { if (!activeVisitFriend) return; const uid = activeVisitFriend.userId; closeVisitModal(); switchTab('home'); byId('capsuleToInput').value = uid; byId('capsuleToInput').focus(); };
+    window.visitActionCloseFriend = () => { if (!activeVisitFriend) return; onToggleCloseFriend(activeVisitFriend.userId); closeVisitModal(); };
+    window.visitActionBlock = () => { if (!activeVisitFriend) return; onToggleBlock(activeVisitFriend.userId); closeVisitModal(); };
+    window.onSendVisitBirthdayCard = async function() {
+      if (!activeVisitFriend || !me.userId) return;
+      const msg = byId('visitCardInput').value.trim();
+      if (!msg) return;
+      byId('visitCardInput').value = '';
+      await addDoc(collection(db, 'birthdayCards'), {
+        fromId: me.userId, fromName: me.userName, toId: activeVisitFriend.userId,
+        message: msg, year: String(new Date().getFullYear()),
+        createdAt: new Date().toISOString(), createdAtMs: Date.now()
+      });
+      alert(activeVisitFriend.userName + 'さんにお祝いカードを送りました！');
+    };
+
+    function renderTargetSelectors(friends, groups) {
+      const opts = ['<option value="">送信先・相手を選択</option>'];
+      friends.forEach(f => opts.push('<option value="dm:' + escapeHtml(f.userId) + '">個人: ' + escapeHtml(f.userName) + '</option>'));
+      groups.forEach(g => opts.push('<option value="group:' + escapeHtml(g.groupId) + '">グループ: ' + escapeHtml(g.groupName) + '</option>'));
+      byId('teachersTargetSelect').innerHTML = opts.join('');
+    }
+
+    window.onSendTeachersItem = async function() {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      if (checkBanStatus()) return;
+      const raw = byId('teachersTargetSelect').value;
+      if (!raw) return alert('送信先を選択してください。');
+      const [tType, ...rest] = raw.split(':');
+      const tId = rest.join(':');
+      const subj = byId('teachersSubjectInput').value.trim() || '問題・課題メモ';
+      const txt = byId('teachersContentInput').value.trim();
+      if (!txt && !pendingTeachersImage) return alert('文字か写真のどちらかを入力してください。');
+
+      byId('teachersSubjectInput').value = '';
+      byId('teachersContentInput').value = '';
+      const img = pendingTeachersImage;
+      pendingTeachersImage = '';
+      byId('teachersPhotoStatus').textContent = '';
+
+      await addDoc(collection(db, 'teachersNotes'), {
+        fromId: me.userId, fromName: me.userName, targetType: tType, targetId: tId,
+        subject: subj, content: txt, imageData: img,
+        createdAt: new Date().toISOString(), createdAtMs: Date.now(), replies: []
+      });
+    };
+
+    window.onReplyTeachers = async function(docId) {
+      const inp = byId('teacherReplyInput_' + docId);
+      const txt = inp?.value.trim() || '';
+      if (!txt || !me.userId) return;
+      const item = store.teachers.find(x => x.id === docId);
+      const replies = [...(item?.replies || []), { fromId: me.userId, fromName: me.userName, text: txt, createdAt: new Date().toISOString() }];
+      inp.value = '';
+      await updateDoc(doc(db, 'teachersNotes', docId), { replies });
+    };
+
+    function renderTeachersList(list) {
+      const el = byId('teachersList');
+      if (!list.length) { el.innerHTML = '<span class="muted">共有された問題・課題メモはまだありません</span>'; return; }
+      el.innerHTML = list.map(item => {
+        const repHtml = (item.replies || []).map(r => '<div class="muted" style="margin-top:4px; padding-left:8px; border-left:2px solid var(--accent);"><b>' + escapeHtml(r.fromName) + ':</b> ' + escapeHtml(r.text) + '</div>').join('');
+        return (
+          '<div class="post-card">' +
+            '<div class="row" style="justify-content:space-between; margin-bottom:6px;"><div class="user-name">' + escapeHtml(item.subject) + ' <span class="badge-tag">' + escapeHtml(item.targetLabel) + '</span></div><span class="muted">' + escapeHtml(item.fromName) + ' · ' + formatTime(item.createdAt) + '</span></div>' +
+            (item.content ? '<div style="white-space:pre-wrap; margin-bottom:6px;">' + escapeHtml(item.content) + '</div>' : '') +
+            (item.imageData ? '<img src="' + item.imageData + '" style="max-width:100%; max-height:300px; border-radius:8px; margin-bottom:6px; cursor:zoom-in;" onclick="openImageLightbox(this.src)">' : '') +
+            repHtml +
+            '<div class="row" style="margin-top:8px;"><input id="teacherReplyInput_' + item.id + '" type="text" placeholder="この問題・課題に返信する..."><button class="btn-ghost" onclick="onReplyTeachers(\'' + escapeJs(item.id) + '\')">返信</button></div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderStories(stories) {
+      const el = byId('storiesStrip');
+      if (!stories.length) { el.innerHTML = '<span class="muted">24時間以内のストーリーはありません</span>'; return; }
+      el.innerHTML = stories.map((st, idx) => {
+        const avatarSrc = (st.icon && String(st.icon).startsWith('data:image')) ? st.icon : DEFAULT_NEON_ICON;
+        return '<div class="story-pill" onclick="openStoryViewer(' + idx + ')"><div class="story-ring"><div class="story-inner"><img src="' + avatarSrc + '"></div></div><div class="muted">' + escapeHtml(st.userName) + '</div></div>';
+      }).join('');
+    }
+
+    window.openStoryModal = function() {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      pendingStoryImage = '';
+      byId('storyAllowedInput').value = '';
+      byId('storyTextInput').value = '';
+      byId('storyPhotoStatus').textContent = '';
+      byId('storyPostModal').classList.remove('hidden');
+    };
+    window.closeStoryPostModal = () => byId('storyPostModal').classList.add('hidden');
+
+    window.submitStory = async function() {
+      if (checkBanStatus()) return;
+      const txt = byId('storyTextInput').value.trim();
+      const allowed = toCsv(parseCsv(byId('storyAllowedInput').value));
+      if (!txt && !pendingStoryImage) return alert('ストーリーのテキストか写真を入れてください。');
+      const img = pendingStoryImage;
+      closeStoryPostModal();
+      await addDoc(collection(db, 'stories'), {
+        userId: me.userId, userName: me.userName, icon: me.icon || '',
+        text: txt, imageData: img, allowedUsers: allowed,
+        createdAt: new Date().toISOString(), createdAtMs: Date.now()
+      });
+    };
+
+    window.openStoryViewer = function(idx) {
+      const st = cachedStories[idx];
+      if (!st) return;
+      activeStoryItem = st;
+      setAvatarElement(byId('viewStoryAvatar'), st.icon, true);
+      byId('viewStoryUser').innerHTML = nameWithBadgeHtml(st.userName, st.isAdmin);
+      byId('viewStoryTime').textContent = formatTime(st.createdAt);
+      byId('viewStoryText').textContent = st.text || '';
+      byId('deleteStoryBtn').classList.toggle('hidden', st.userId !== me.userId);
+      const imgEl = byId('viewStoryImg');
+      if (st.imageData) { imgEl.src = st.imageData; imgEl.classList.remove('hidden'); }
+      else imgEl.classList.add('hidden');
+      byId('storyReplyInput').value = '';
+      byId('storyViewModal').classList.remove('hidden');
+    };
+    window.closeStoryViewModal = () => byId('storyViewModal').classList.add('hidden');
+
+    window.onDeleteMyStory = async function() {
+      if (!activeStoryItem?.id) return;
+      if (!confirm('このストーリーを削除しますか？')) return;
+      await deleteDoc(doc(db, 'stories', activeStoryItem.id));
+      closeStoryViewModal();
+    };
+
+    window.onLikeStory = async function() {
+      if (!activeStoryItem || !me.userId) return;
+      await addDoc(collection(db, 'messages'), {
+        fromId: me.userId, toId: activeStoryItem.userId, groupId: '',
+        message: 'ストーリーにいいねしました: ' + (activeStoryItem.text || '写真'),
+        imageData: '', replyTo: '', reactions: '', deleted: false, isRead: false,
+        timestamp: new Date().toISOString(), createdAtMs: Date.now()
+      });
+      alert('ストーリーにいいねを送りました。');
+    };
+
+    window.onSendStoryMessage = async function() {
+      if (!activeStoryItem || !me.userId) return;
+      const txt = byId('storyReplyInput').value.trim();
+      if (!txt) return;
+      byId('storyReplyInput').value = '';
+      await addDoc(collection(db, 'messages'), {
+        fromId: me.userId, toId: activeStoryItem.userId, groupId: '',
+        message: 'ストーリーへの返信: ' + txt,
+        imageData: '', replyTo: '', reactions: '', deleted: false, isRead: false,
+        timestamp: new Date().toISOString(), createdAtMs: Date.now()
+      });
+      alert('メッセージを送信しました。');
+    };
+
+    window.onSaveDailySaying = async function() {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      if (checkBanStatus()) return;
+      const txt = byId('dailySayingInput').value.trim();
+      if (!txt) return;
+      byId('dailySayingInput').value = '';
+      await setDoc(doc(db, 'dailySayings', me.userId), {
+        userId: me.userId, userName: me.userName, icon: me.icon || '',
+        saying: txt, updatedAt: new Date().toISOString(), updatedAtMs: Date.now()
+      }, { merge: true });
+    };
+
+    function renderSayings(list) {
+      const el = byId('sayingsList');
+      if (!list.length) { el.innerHTML = '<span class="muted">24時間以内の今日の一言はありません</span>'; return; }
+      el.innerHTML = list.map(s => '<div class="user-row"><div><b>' + nameWithBadgeHtml(store.users[s.userId]?.userName || s.userName, isAdminId(s.userId)) + '</b>: ' + escapeHtml(s.saying) + '</div><span class="muted">' + formatTime(s.updatedAt) + '</span></div>').join('');
+    }
+
+    window.handleRequest = async function(reqId, accept) {
+      const now = new Date().toISOString();
+      const targetDocId = reqId + '__' + me.userId;
+      if (accept) {
+        await setDoc(doc(db, 'follows', targetDocId), { fromId: reqId, toId: me.userId, status: 'accepted', createdAt: now, updatedAt: now }, { merge: true });
+        await setDoc(doc(db, 'follows', me.userId + '__' + reqId), { fromId: me.userId, toId: reqId, status: 'accepted', createdAt: now, updatedAt: now }, { merge: true });
+        const mMap = Object.assign({}, me.friendsSinceMap || {});
+        if (!mMap[reqId]) mMap[reqId] = now;
+        await setDoc(doc(db, 'users', me.userId), { friendsSinceMap: mMap }, { merge: true });
+        if (store.users[reqId]) {
+          const rMap = Object.assign({}, store.users[reqId].friendsSinceMap || {});
+          if (!rMap[me.userId]) rMap[me.userId] = now;
+          await setDoc(doc(db, 'users', reqId), { friendsSinceMap: rMap }, { merge: true });
+        }
+      } else {
+        await deleteDoc(doc(db, 'follows', targetDocId));
+      }
+    };
+
+    window.togglePin = function(uid) {
+      const idx = pinnedIds.indexOf(uid);
+      if (idx >= 0) pinnedIds.splice(idx, 1); else pinnedIds.push(uid);
+      localStorage.setItem(PIN_KEY, JSON.stringify(pinnedIds));
+      rerenderFromCache();
+    };
+
+    window.onToggleCloseFriend = async function(targetId) {
+      if (!me.userId) return;
+      const list = [...(me.closeFriends || [])];
+      const idx = list.indexOf(targetId);
+      if (idx >= 0) list.splice(idx, 1); else list.push(targetId);
+      await setDoc(doc(db, 'users', me.userId), { closeFriends: list }, { merge: true });
+    };
+
+    window.onToggleBlock = async function(targetId) {
+      if (!me.userId || me.userId === targetId) return;
+      if (!confirm('ブロック状態を切り替えますか？')) return;
+      const list = [...(me.blockedUsers || [])];
+      const idx = list.indexOf(targetId);
+      if (idx >= 0) list.splice(idx, 1); else list.push(targetId);
+      await setDoc(doc(db, 'users', me.userId), { blockedUsers: list }, { merge: true });
+    };
+
+    function renderTopFriends(top) {
+      const el = byId('topFriendsList');
+      if (!me.userId) { el.innerHTML = '<span class="muted">設定を保存すると表示されます</span>'; return; }
+      if (!top.length) { el.innerHTML = '<span class="muted">友達がまだいません</span>'; return; }
+      el.innerHTML = top.map(f => {
+        const badges =
+          (f.unread > 0 ? '<span class="badge-unread">' + f.unread + '</span>' : '') +
+          (f.title ? '<span class="badge-tag">' + escapeHtml(f.title) + '</span>' : '') +
+          (f.isCloseFriend ? '<span class="badge-tag">親しい友達</span>' : '') +
+          (f.daysTogether ? '<span class="badge-tag">友達になって' + f.daysTogether + '日目</span>' : '');
+        return (
+          '<div class="user-row">' +
+            '<div class="user-info">' + renderAvatarHtml(f.icon, f.hasActiveStory, 40) + '<div><div class="user-name">' + nameWithBadgeHtml(f.userName, f.isAdmin) + badges + '</div><div class="muted">' + f.count + '件のメッセージ</div></div></div>' +
+            '<div class="row">' +
+              '<button class="mini-chip" onclick="togglePin(\'' + escapeJs(f.userId) + '\')">' + (f.isPinned ? 'ピン解除' : 'ピン') + '</button>' +
+              '<button class="btn-primary" onclick="openDmChat(\'' + escapeJs(f.userId) + '\', \'' + escapeJs(f.userName) + '\', \'' + escapeJs(f.icon) + '\', \'' + escapeJs(f.lastSeen) + '\', ' + Boolean(f.hasActiveStory) + ')">チャット</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderUsers(users) {
+      const el = byId('usersList');
+      if (!users.length) { el.innerHTML = '<span class="muted">該当する友達がいません</span>'; return; }
+      el.innerHTML = users.map(u => {
+        const badges =
+          (u.title ? '<span class="badge-tag">' + escapeHtml(u.title) + '</span>' : '') +
+          (u.isCloseFriend ? '<span class="badge-tag">親しい友達</span>' : '') +
+          (u.daysTogether ? '<span class="badge-tag">友達になって' + u.daysTogether + '日目</span>' : '');
+        const actionBtn = u.followStatus === 'accepted'
+          ? '<button class="btn-primary" onclick="openDmChat(\'' + escapeJs(u.userId) + '\', \'' + escapeJs(u.userName) + '\', \'' + escapeJs(u.icon) + '\', \'' + escapeJs(u.lastSeen || '') + '\', ' + Boolean(u.hasActiveStory) + ')">チャット</button>'
+          : '<span class="muted">申請中</span>';
+        return (
+          '<div class="user-row">' +
+            '<div class="user-info">' + renderAvatarHtml(u.icon, u.hasActiveStory, 40) + '<div><div class="user-name">' + nameWithBadgeHtml(u.userName, u.isAdmin) + badges + '</div><div class="muted">' + escapeHtml(u.publicIdLabel) + '</div></div></div>' +
+            '<div class="row">' + actionBtn +
+              '<button class="mini-chip" onclick="onToggleCloseFriend(\'' + escapeJs(u.userId) + '\')">' + (u.isCloseFriend ? '親しい解除' : '親しい') + '</button>' +
+              '<button class="mini-chip" onclick="onToggleBlock(\'' + escapeJs(u.userId) + '\')">ブロック</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    window.toggleGroupCreate = () => byId('groupCreateBox').classList.toggle('hidden');
+
+    window.onCreateGroup = async function() {
+      if (!me.userId) return alert('先にプロフィールを保存してください。');
+      if (checkBanStatus()) return;
+      const gname = byId('groupNameInput').value.trim();
+      const members = Array.from(new Set([me.userId, ...parseCsv(byId('groupMembersInput').value)]));
+      const evTitle = byId('groupEventTitleInput').value.trim();
+      const evDate = byId('groupEventDateInput').value.trim();
+      if (!gname) return alert('グループ名を入力してください。');
+      await addDoc(collection(db, 'groups'), {
+        groupId: 'g_' + Date.now(), groupName: gname, ownerId: me.userId,
+        members, eventTitle: evTitle, eventDate: evDate, createdAt: new Date().toISOString()
+      });
+      byId('groupNameInput').value = '';
+      byId('groupMembersInput').value = '';
+      byId('groupCreateBox').classList.add('hidden');
+    };
+
+    function renderGroups(groups) {
+      const el = byId('groupsList');
+      if (!groups.length) { el.innerHTML = '<span class="muted">参加中のグループはありません</span>'; return; }
+      el.innerHTML = groups.map(g => {
+        const cd = calcCountdownText(g.eventTitle, g.eventDate);
+        return (
+          '<div class="user-row">' +
+            '<div><div class="user-name">' + escapeHtml(g.groupName) + ' <span class="badge-tag">' + (g.members || []).length + '人</span></div>' + (cd ? '<div class="muted">' + escapeHtml(cd) + '</div>' : '') + '</div>' +
+            '<button class="btn-primary" onclick="openGroupChat(\'' + escapeJs(g.groupId || g.id) + '\', \'' + escapeJs(g.groupName) + '\', \'' + escapeJs(g.eventTitle || '') + '\', \'' + escapeJs(g.eventDate || '') + '\')">開く</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function calcCountdownText(title, dateStr) {
+      if (!title || !dateStr) return '';
+      const target = new Date(dateStr + 'T00:00:00').getTime();
+      if (isNaN(target)) return title + ' (' + dateStr + ')';
+      const diff = Math.ceil((target - Date.now()) / DAY_MS);
+      if (diff > 0) return 'カウントダウン: ' + title + ' まであと ' + diff + ' 日';
+      if (diff === 0) return 'カウントダウン: ' + title + ' は本日です';
+      return title + ' (' + dateStr + ')';
+    }
+
+    window.sendFollowRequest = async function(targetId) {
+      if (!me.userId) return alert('先に「設定」から自分のIDと名前を保存してください。');
+      if (checkBanStatus()) return;
+      const t = String(targetId || '').trim();
+      if (!t || t === me.userId) return alert('フォロー先のIDを確認してください。');
+      if (!store.users[t]) return alert('指定されたIDのユーザーが見つかりません。');
+      if (isBlockedEitherWay(me.userId, t)) return alert('ブロック中の相手にはフォロー申請できません。');
+      const now = new Date().toISOString();
+      await setDoc(doc(db, 'follows', me.userId + '__' + t), { fromId: me.userId, toId: t, status: 'pending', createdAt: now, updatedAt: now }, { merge: true });
+      alert('フォロー申請を送信しました。');
+    };
+
+    window.followByIdInput = function() {
+      const target = byId('qrFollowIdInput').value.trim();
+      if (!target) return;
+      sendFollowRequest(target);
+      byId('qrFollowIdInput').value = '';
+      closeQrModal();
+    };
+
+    window.openQrModal = function() {
+      byId('qrModal').classList.remove('hidden');
+      const idText = me.userId || 'guest';
+      byId('myQrIdLabel').textContent = me.isAdmin ? '管理者アカウントQR' : ('あなたのID: ' + idText);
+      byId('myQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent('msfc:' + idText);
+    };
+    window.closeQrModal = () => byId('qrModal').classList.add('hidden');
+
+    window.onScanQrImage = function(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      if (!('BarcodeDetector' in window)) return alert('このブラウザでは画像QR自動解析非対応のためIDを入力してください。');
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      createImageBitmap(f).then(bm => detector.detect(bm)).then(codes => {
+        if (!codes?.length) return alert('QRコードを読み取れませんでした。');
+        const raw = String(codes[0].rawValue || '').trim();
+        const extracted = raw.startsWith('msfc:') ? raw.slice(5) : raw;
+        if (extracted) { sendFollowRequest(extracted); closeQrModal(); }
+      }).catch(() => alert('QRコードを読み取れませんでした。'));
+    };
+
+    // チャット（リアルタイム＋即座反映）
+    window.openDmChat = function(friendId, friendName, friendIcon, lastSeen, hasActiveStory) {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      activeChat = { mode: 'dm', id: friendId, name: friendName, icon: friendIcon || '', lastSeen: lastSeen || '', hasActiveStory: Boolean(hasActiveStory) };
+      showChatScreen();
+    };
+
+    window.openGroupChat = function(groupId, groupName, eventTitle, eventDate) {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      activeChat = { mode: 'group', id: groupId, name: groupName, icon: '', eventTitle: eventTitle || '', eventDate: eventDate || '' };
+      showChatScreen();
+    };
+
+    function showChatScreen() {
+      currentTab = 'chat';
+      ['homeView', 'cityView', 'feedView', 'teachersView', 'chatView', 'notesView', 'adminView', 'profileView'].forEach(id => byId(id).classList.add('hidden'));
+      byId('chatView').classList.remove('hidden');
+      byId('chatPartnerName').textContent = activeChat.name;
+      setAvatarElement(byId('chatPartnerAvatar'), activeChat.icon, activeChat.hasActiveStory);
+      byId('chatPartnerStatus').textContent = activeChat.mode === 'group' ? 'グループチャット（リアルタイム）' : '1対1チャット（リアルタイム）';
+
+      const evBar = byId('groupEventBar');
+      if (activeChat.mode === 'group') {
+        evBar.classList.remove('hidden');
+        byId('editGroupEventTitle').value = activeChat.eventTitle || '';
+        byId('editGroupEventDate').value = activeChat.eventDate || '';
+        byId('groupCountdownText').textContent = calcCountdownText(activeChat.eventTitle, activeChat.eventDate) || 'グループ行事・カウントダウン未設定';
+      } else {
+        evBar.classList.add('hidden');
+      }
+
+      byId('chatSearchInput').value = '';
+      byId('aiSuggestionsBox').classList.add('hidden');
+      clearReply();
+      clearPhoto();
+      renderChatMessages(true);
+    }
+
+    window.onSaveGroupEvent = async function() {
+      if (!activeChat || activeChat.mode !== 'group') return;
+      const t = byId('editGroupEventTitle').value.trim();
+      const d = byId('editGroupEventDate').value.trim();
+      const gDoc = store.groups.find(g => (g.groupId || g.id) === activeChat.id);
+      if (gDoc?.id) {
+        await updateDoc(doc(db, 'groups', gDoc.id), { eventTitle: t, eventDate: d });
+      }
+      activeChat.eventTitle = t; activeChat.eventDate = d;
+      byId('groupCountdownText').textContent = calcCountdownText(t, d) || 'グループ行事・カウントダウン未設定';
+      alert('グループ行事を保存しました。');
+    };
+
+    window.renderChatMessages = function(forceScroll) {
+      if (!me.userId || !activeChat) return;
+      const box = byId('chatMessages');
+      const kw = (byId('chatSearchInput')?.value || '').trim().toLowerCase();
+
+      if (activeChat.mode === 'dm') {
+        if (isBlockedEitherWay(me.userId, activeChat.id) || !canChat(me.userId, activeChat.id)) {
+          box.innerHTML = '<div class="muted">チャットを表示できません。</div>';
+          return;
+        }
+      }
+
+      const prevLen = lastRenderedMsgs.length;
+      const msgs = store.messages.filter(m => {
+        if (activeChat.mode === 'group') return m.groupId === activeChat.id;
+        return !m.groupId && ((m.fromId === me.userId && m.toId === activeChat.id) || (m.fromId === activeChat.id && m.toId === me.userId));
+      }).filter(m => !kw || String(m.message || '').toLowerCase().includes(kw));
+
+      // 相手からの未読メッセージを即座に既読化
+      msgs.forEach(m => {
+        if (!activeChat.mode || activeChat.mode === 'dm') {
+          if (m.fromId === activeChat.id && m.toId === me.userId && !m.isRead && !m.deleted && m.id) {
+            updateDoc(doc(db, 'messages', m.id), { isRead: true }).catch(() => {});
+          }
+        }
+      });
+
+      const hasNew = msgs.length !== prevLen;
+      lastRenderedMsgs = msgs;
+
+      if (!msgs.length) {
+        box.innerHTML = '<div class="muted">メッセージはありません。送信してみましょう！</div>';
+        return;
+      }
+
+      box.innerHTML = msgs.map(m => {
+        const isMine = m.fromId === me.userId;
+        const senderU = store.users[m.fromId];
+        const senderPrefix = (activeChat.mode === 'group' && !isMine) ? '<div class="muted">' + nameWithBadgeHtml(senderU?.userName || m.fromId, isAdminId(m.fromId)) + '</div>' : '';
+        const replyHtml = m.replyTo ? '<div class="muted">返信先: ' + escapeHtml(m.replyTo) + '</div>' : '';
+        const imgHtml = (!m.deleted && m.imageData) ? '<img src="' + m.imageData + '" style="max-width:240px; max-height:240px; border-radius:8px; margin-top:4px; cursor:zoom-in;" onclick="openImageLightbox(this.src)">' : '';
+        const readTxt = (isMine && !m.deleted && activeChat.mode === 'dm') ? (m.isRead ? '既読 · ' : '未読 · ') : '';
+        const reactStr = (!m.deleted && m.reactions) ? (' · ' + m.reactions) : '';
+
+        let actions = '';
+        if (!m.deleted) {
+          if (m.message) {
+            actions += '<button class="mini-chip" onclick="copyTextValue(\'' + escapeJs(m.message) + '\', \'メッセージ\')">コピー</button>';
+          }
+          actions += '<button class="mini-chip" onclick="setReply(\'' + escapeJs(m.message || '写真') + '\')">返信</button>';
+          actions += '<button class="mini-chip" onclick="reactMsg(\'' + escapeJs(m.id) + '\', \'いいね\')">いいね</button>';
+          if (isMine) {
+            actions += '<button class="mini-chip" onclick="onEditMessage(\'' + escapeJs(m.id) + '\', \'' + escapeJs(m.message) + '\')">編集</button>';
+            actions += '<button class="mini-chip" onclick="onUnsendMessage(\'' + escapeJs(m.id) + '\')">取り消し</button>';
+          }
+        }
+
+        return (
+          '<div class="msg-row ' + (isMine ? 'msg-mine' : 'msg-other') + '">' +
+            senderPrefix +
+            '<div class="msg-bubble">' + replyHtml + (m.message ? '<div>' + escapeHtml(m.message) + '</div>' : '') + imgHtml + '</div>' +
+            '<div class="muted">' + readTxt + formatTime(m.timestamp) + escapeHtml(reactStr) + '</div>' +
+            '<div class="msg-actions">' + actions + '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      if (forceScroll || hasNew) {
+        requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+      }
+    };
+
+    window.sendChatMessage = async function() {
+      if (!me.userId || !activeChat) return;
+      if (checkBanStatus()) return;
+      const input = byId('messageInput');
+      const txt = input.value.trim();
+      if (!txt && !pendingChatImage) return;
+
+      const sendTxt = txt;
+      const sendImg = pendingChatImage;
+      const sendReply = replyTargetText;
+      input.value = '';
+      clearPhoto();
+      clearReply();
+
+      const payload = {
+        fromId: me.userId,
+        toId: activeChat.mode === 'dm' ? activeChat.id : '',
+        groupId: activeChat.mode === 'group' ? activeChat.id : '',
+        message: sendTxt,
+        imageData: sendImg,
+        replyTo: sendReply,
+        reactions: '',
+        deleted: false,
+        isRead: false,
+        timestamp: new Date().toISOString(),
+        createdAtMs: Date.now()
+      };
+
+      // 楽観的UI：送信ボタンを押した瞬間に画面に即表示
+      store.messages.push(Object.assign({ id: 'temp_' + Date.now() }, payload));
+      renderChatMessages(true);
+
+      await addDoc(collection(db, 'messages'), payload);
+    };
+
+    window.onEditMessage = async function(docId, oldText) {
+      const clean = String(oldText || '').replace(/（編集済み）$/, '');
+      const next = prompt('メッセージを編集:', clean);
+      if (next === null || !next.trim()) return;
+      const finalTxt = next.trim().endsWith('（編集済み）') ? next.trim() : (next.trim() + '（編集済み）');
+      await updateDoc(doc(db, 'messages', docId), { message: finalTxt });
+    };
+
+    window.onUnsendMessage = async function(docId) {
+      if (!confirm('送信を取り消しますか？')) return;
+      await updateDoc(doc(db, 'messages', docId), { message: '送信を取り消しました', imageData: '', deleted: true });
+    };
+
+    window.setReply = (txt) => { replyTargetText = txt; byId('replyPreviewText').textContent = '返信先: ' + txt; byId('replyBanner').classList.remove('hidden'); };
+    window.clearReply = () => { replyTargetText = ''; byId('replyBanner').classList.add('hidden'); };
+
+    window.reactMsg = async function(docId, label) {
+      const target = store.messages.find(m => m.id === docId);
+      if (!target) return;
+      const parts = String(target.reactions || '').split(',').map(s => s.trim()).filter(Boolean);
+      const idx = parts.indexOf(label);
+      if (idx >= 0) parts.splice(idx, 1); else parts.push(label);
+      await updateDoc(doc(db, 'messages', docId), { reactions: parts.join(',') });
+    };
+
+    window.onGenerateAiReply = function() {
+      if (!activeChat) return;
+      const recent = lastRenderedMsgs.slice(-6).map(m => m.message).filter(Boolean);
+      const lastMsg = recent[recent.length - 1] || '';
+      const who = activeChat.name || '相手';
+      const list = lastMsg
+        ? [
+            who + 'の「' + lastMsg.slice(0, 20) + (lastMsg.length > 20 ? '…' : '') + '」について、詳しく聞かせてほしい。',
+            '了解。その件はバッチリ把握したよ。',
+            '今度の予定とかも合わせられるから、都合のいいタイミング教えて。'
+          ]
+        : ['最近どう？元気にしてる？', '今度時間あるときにまた話そう。', '今日の出来事あったら教えて。'];
+      const box = byId('aiSuggestionsBox');
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="muted" style="margin-bottom:4px;">AI返信案（タップで入力）:</div>' +
+        list.map(s => '<button class="mini-chip" style="margin:2px;" onclick="applyAiSuggestion(\'' + escapeJs(s) + '\')">' + escapeHtml(s) + '</button>').join('');
+    };
+
+    window.applyAiSuggestion = (t) => { byId('messageInput').value = t; byId('messageInput').focus(); };
+
+    // タイムライン
+    window.onChangePostType = () => {
+      const t = byId('postTypeSelect').value;
+      byId('pollOptionsBox').classList.toggle('hidden', t !== 'poll');
+    };
+
+    window.submitPost = async function() {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      if (checkBanStatus()) return;
+      const isAnon = Boolean(byId('postAnonAuthor').checked);
+      const postType = byId('postTypeSelect').value;
+      const text = byId('postTextInput').value.trim();
+      const allowedUsers = toCsv(parseCsv(byId('postAllowedInput').value));
+      const pollOptions = [byId('pollOpt1').value.trim(), byId('pollOpt2').value.trim(), byId('pollOpt3').value.trim()].filter(Boolean);
+
+      if (postType === 'bereal' && !pendingPostImage) return alert('Near The BeReal の投稿には写真が必要です。');
+      if (postType === 'poll' && (!text || pollOptions.length < 2)) return alert('アンケートのお題と選択肢を2つ以上入力してください。');
+      if (postType !== 'poll' && !text && !pendingPostImage) return alert('投稿内容または写真を入れてください。');
+
+      const img = postType === 'poll' ? '' : pendingPostImage;
+      byId('postTextInput').value = '';
+      byId('postAllowedInput').value = '';
+      byId('pollOpt1').value = ''; byId('pollOpt2').value = ''; byId('pollOpt3').value = '';
+      pendingPostImage = '';
+      byId('postPhotoStatus').textContent = '';
+
+      await addDoc(collection(db, 'posts'), {
+        userId: me.userId,
+        userName: isAnon ? '匿名' : me.userName,
+        icon: isAnon ? '' : (me.icon || ''),
+        type: postType,
+        text,
+        imageData: img,
+        allowedUsers,
+        pollOptions: postType === 'poll' ? pollOptions : [],
+        pollVotes: {},
+        questions: [],
+        anonymousAuthor: isAnon,
+        createdAt: new Date().toISOString(),
+        createdAtMs: Date.now()
+      });
+    };
+
+    window.rerenderFeed = function() {
+      const el = byId('feedList');
+      if (!el) return;
+      const nowMs = Date.now();
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const myPostedToday = store.posts.some(p => p.userId === me.userId && p.type === 'bereal' && String(p.createdAt || '').slice(0, 10) === todayStr);
+
+      const list = store.posts.filter(p => {
+        const t = new Date(p.createdAt || p.createdAtMs || 0).getTime();
+        if (isNaN(t) || (nowMs - t) > DAY_MS) return false;
+        if (isBlockedEitherWay(me.userId, p.userId)) return false;
+        const allowed = parseCsv(p.allowedUsers);
+        if (allowed.length > 0 && p.userId !== me.userId && !allowed.includes(me.userId)) return false;
+        return true;
+      }).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+      if (!list.length) { el.innerHTML = '<span class="muted">24時間以内の投稿はありません</span>'; return; }
+
+      el.innerHTML = list.map(p => {
+        const hideBeReal = (p.type === 'bereal' && p.userId !== me.userId && !myPostedToday);
+        let bodyHtml = '';
+        if (p.text) bodyHtml += '<div style="font-size:14px; white-space:pre-wrap; margin-bottom:8px;">' + escapeHtml(p.text) + '</div>';
+        if (p.type === 'bereal') {
+          if (hideBeReal) bodyHtml += '<div class="post-card" style="text-align:center;"><b>Near The BeReal ロック中</b><div class="muted">今日の自分の写真を投稿すると他の人の写真が表示されます。</div></div>';
+          else if (p.imageData) bodyHtml += '<img src="' + p.imageData + '" style="width:100%; max-height:360px; object-fit:cover; border-radius:10px; margin-bottom:8px; cursor:zoom-in;" onclick="openImageLightbox(this.src)">';
+        } else if (p.imageData) {
+          bodyHtml += '<img src="' + p.imageData + '" style="max-width:100%; max-height:320px; border-radius:10px; margin-bottom:8px; cursor:zoom-in;" onclick="openImageLightbox(this.src)">';
+        }
+
+        if (p.type === 'poll' && Array.isArray(p.pollOptions) && p.pollOptions.length) {
+          const votes = p.pollVotes || {};
+          const total = Object.keys(votes).length;
+          const counts = p.pollOptions.map(() => 0);
+          Object.values(votes).forEach(idx => { if (counts[Number(idx)] !== undefined) counts[Number(idx)]++; });
+          bodyHtml += p.pollOptions.map((opt, idx) => {
+            const cnt = counts[idx];
+            const pct = total ? Math.round((cnt / total) * 100) : 0;
+            return '<button class="user-row" style="width:100%; text-align:left;" onclick="onVotePoll(\'' + escapeJs(p.id) + '\', ' + idx + ', ' + Boolean(p.anonymousAuthor) + ')"><span>' + escapeHtml(opt) + '</span><span class="muted">' + cnt + '票 (' + pct + '%)</span></button>';
+          }).join('');
+        }
+
+        const qHtml = (p.questions || []).map(q => '<div class="muted" style="margin-top:4px;"><b>' + escapeHtml(q.from) + ':</b> ' + escapeHtml(q.text) + '</div>').join('');
+        const delBtn = (p.userId === me.userId) ? '<button class="mini-chip" onclick="onDeletePost(\'' + escapeJs(p.id) + '\')">削除</button>' : '';
+        const secretBadge = parseCsv(p.allowedUsers).length > 0 ? '<span class="badge-tag">シークレット</span>' : '';
+        const liveU = store.users[p.userId];
+        const displayIcon = p.anonymousAuthor ? DEFAULT_NEON_ICON : (liveU?.icon || p.icon);
+        const displayName = p.anonymousAuthor ? '匿名' : (liveU?.userName || p.userName);
+
+        return (
+          '<div class="post-card">' +
+            '<div class="row" style="justify-content:space-between; margin-bottom:8px;"><div class="user-info">' + renderAvatarHtml(displayIcon, false, 36) + '<div><div class="user-name">' + nameWithBadgeHtml(displayName, !p.anonymousAuthor && isAdminId(p.userId)) + secretBadge + '</div><div class="muted">' + formatTime(p.createdAt) + '</div></div></div>' + delBtn + '</div>' +
+            bodyHtml +
+            '<div class="row" style="margin-top:6px;"><input id="qInput_' + p.id + '" type="text" placeholder="質問を送る..."><label class="muted"><input id="qAnon_' + p.id + '" type="checkbox"> 匿名</label><button class="btn-ghost" onclick="onAskQuestion(\'' + escapeJs(p.id) + '\')">質問</button></div>' +
+            qHtml +
+          '</div>'
+        );
+      }).join('');
+    };
+
+    window.onDeletePost = async function(docId) {
+      if (!confirm('自分のこの投稿を削除しますか？')) return;
+      await deleteDoc(doc(db, 'posts', docId));
+    };
+
+    window.onVotePoll = async function(docId, optIdx, isAnon) {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      const post = store.posts.find(p => p.id === docId);
+      if (!post) return;
+      const votes = Object.assign({}, post.pollVotes || {});
+      votes[isAnon ? ('anon_' + me.userId) : me.userId] = optIdx;
+      await updateDoc(doc(db, 'posts', docId), { pollVotes: votes });
+    };
+
+    window.onAskQuestion = async function(docId) {
+      const qEl = byId('qInput_' + docId);
+      const anonEl = byId('qAnon_' + docId);
+      const txt = qEl?.value.trim() || '';
+      if (!txt) return;
+      const post = store.posts.find(p => p.id === docId);
+      const qs = [...(post?.questions || []), { from: anonEl?.checked ? '匿名' : (me.userName || me.userId || 'メンバー'), text: txt, createdAt: new Date().toISOString() }];
+      qEl.value = '';
+      await updateDoc(doc(db, 'posts', docId), { questions: qs });
+    };
+
+    // タイムカプセル
+    window.onCreateCapsule = async function() {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      if (checkBanStatus()) return;
+      const toId = byId('capsuleToInput').value.trim() || me.userId;
+      const openDate = byId('capsuleOpenDateInput').value.trim();
+      const msg = byId('capsuleMsgInput').value.trim();
+      if (!msg || !openDate) return alert('メッセージと開封日を入力してください。');
+      byId('capsuleMsgInput').value = '';
+      await addDoc(collection(db, 'timeCapsules'), {
+        fromId: me.userId, toId, message: msg, openDate,
+        createdAt: new Date().toISOString(), createdAtMs: Date.now()
+      });
+    };
+
+    function renderCapsules(list) {
+      const el = byId('capsulesList');
+      if (!list.length) { el.innerHTML = '<span class="muted">タイムカプセルはありません</span>'; return; }
+      el.innerHTML = list.map(c =>
+        '<div class="user-row"><div><b>' + escapeHtml(c.fromName) + ' → ' + escapeHtml(c.toName) + '</b> <span class="badge-tag">開封日: ' + escapeHtml(c.openDate) + '</span><div style="margin-top:4px;">' + (c.unlocked ? escapeHtml(c.message) : '<span class="muted">' + escapeHtml(c.message) + '</span>') + '</div></div></div>'
+      ).join('');
+    }
+
+    // ノート
+    window.rerenderNotes = function() {
+      const el = byId('notesList');
+      if (!el) return;
+      const nowMs = Date.now();
+      const list = store.notes.filter(n => {
+        const t = new Date(n.createdAt || n.createdAtMs || 0).getTime();
+        if (isNaN(t) || (nowMs - t) > DAY_MS) return false;
+        if (isBlockedEitherWay(me.userId, n.authorId)) return false;
+        const allowed = parseCsv(n.allowedUsers);
+        if (allowed.length > 0 && n.authorId !== me.userId && !allowed.includes(me.userId)) return false;
+        return true;
+      }).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+      if (!list.length) { el.innerHTML = '<span class="muted">24時間以内のノートはありません</span>'; return; }
+      el.innerHTML = list.map(n => {
+        const delBtn = (n.authorId === me.userId) ? '<button class="mini-chip" onclick="onDeleteNote(\'' + escapeJs(n.id) + '\')">削除</button>' : '';
+        return (
+          '<div class="note-card">' +
+            '<div class="row" style="justify-content:space-between;"><div class="user-name">' + escapeHtml(n.title) + '</div><div class="row"><button class="mini-chip" onclick="copyTextValue(\'' + escapeJs((n.title ? n.title + '\n' : '') + (n.content || '')) + '\', \'ノート\')">コピー</button>' + delBtn + '</div></div>' +
+            '<div style="font-size:13px; white-space:pre-wrap; margin:6px 0;">' + escapeHtml(n.content) + '</div>' +
+            '<div class="muted">作成: ' + nameWithBadgeHtml(store.users[n.authorId]?.userName || n.authorName, isAdminId(n.authorId)) + ' · ' + formatTime(n.createdAt) + '</div>' +
+          '</div>'
+        );
+      }).join('');
+    };
+
+    window.createNote = async function() {
+      if (!me.userId) return alert('先に設定からプロフィールを保存してください。');
+      if (checkBanStatus()) return;
+      const title = byId('noteTitleInput').value.trim();
+      const content = byId('noteContentInput').value.trim();
+      const allowed = toCsv(parseCsv(byId('noteAllowedInput').value));
+      if (!title || !content) return alert('タイトルと本文を入力してください。');
+      byId('noteTitleInput').value = ''; byId('noteAllowedInput').value = ''; byId('noteContentInput').value = '';
+      await addDoc(collection(db, 'notes'), {
+        authorId: me.userId, authorName: me.userName, title, content, allowedUsers: allowed,
+        createdAt: new Date().toISOString(), createdAtMs: Date.now()
+      });
+    };
+
+    window.onDeleteNote = async function(docId) {
+      if (!confirm('自分のこのノートを削除しますか？')) return;
+      await deleteDoc(doc(db, 'notes', docId));
+    };
+
+    // 機能リクエスト・通報・管理者
+    window.onSubmitFeatureRequest = async function() {
+      const txt = byId('featureReqInput').value.trim();
+      if (!txt) return;
+      byId('featureReqInput').value = '';
+      await addDoc(collection(db, 'featureRequests'), {
+        fromId: me.userId || '匿名', fromName: me.userName || 'メンバー',
+        requestText: txt, createdAt: new Date().toISOString(), createdAtMs: Date.now()
+      });
+      alert('管理者へ機能リクエストを送信しました！');
+    };
+
+    window.onSubmitReport = async function() {
+      const tgt = byId('reportTargetInput').value.trim();
+      const reason = byId('reportReasonSelect').value;
+      if (!tgt) return alert('通報対象のユーザーIDを入力してください。');
+      byId('reportTargetInput').value = '';
+      await addDoc(collection(db, 'reports'), {
+        reporterId: me.userId || '匿名', targetUserId: tgt, reason,
+        createdAt: new Date().toISOString(), createdAtMs: Date.now()
+      });
+      alert('管理者へ通報を送信しました。');
+    };
+
+    function rerenderAdmin() {
+      if (!me.isAdmin) return;
+      const reps = store.reports.slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      byId('adminReportsList').innerHTML = reps.length
+        ? reps.map(r => '<div class="user-row"><div><b>通報された側のID: ' + escapeHtml(r.targetUserId) + '</b>（名前: ' + escapeHtml(store.users[r.targetUserId]?.userName || r.targetUserId) + '）<span class="badge-tag">' + escapeHtml(r.reason) + '</span><div class="muted">通報した側ID: ' + escapeHtml(r.reporterId) + ' · ' + formatTime(r.createdAt) + '</div></div></div>').join('')
+        : '<span class="muted">現在、通報はありません</span>';
+
+      const freq = store.featureRequests.slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      byId('adminFeatureReqList').innerHTML = freq.length
+        ? freq.map(r => '<div class="user-row"><div><b>' + escapeHtml(r.fromName) + ':</b> ' + escapeHtml(r.requestText) + '<div class="muted">' + formatTime(r.createdAt) + '</div></div></div>').join('')
+        : '<span class="muted">現在、機能リクエストはありません</span>';
+    }
+
+    window.onAdminAddUser = async function() {
+      if (!me.isAdmin) return;
+      const uid = byId('adminNewUserId').value.trim();
+      const uname = byId('adminNewUserName').value.trim();
+      const bday = byId('adminNewUserBirthday').value.trim() || '2010-01-01';
+      const em = byId('adminNewUserEmail').value.trim().toLowerCase();
+      if (!uid || !uname) return alert('IDと名前を入力してください。');
+      await setDoc(doc(db, 'users', uid), {
+        userId: uid, userName: uname, icon: '', bio: '', email: em, birthday: bday,
+        isPrivate: false, isBanned: false, banReason: '', bannedUntil: '',
+        title: 'フレンズメンバー', closeFriends: [], blockedUsers: [], friendsSinceMap: {}, subAccounts: [],
+        loginCode: makeLoginCode(uid), lastSeenMs: Date.now()
+      }, { merge: true });
+      byId('adminNewUserId').value = ''; byId('adminNewUserName').value = ''; byId('adminNewUserEmail').value = '';
+      alert('ユーザーを追加しました。');
+    };
+
+    window.onAdminBan = async function(banned) {
+      if (!me.isAdmin) return;
+      const targetId = byId('adminBanTargetId').value.trim();
+      const reason = byId('adminBanReasonSelect').value;
+      if (!targetId) return alert('対象UserIDを入力してください。');
+      if (!store.users[targetId]) return alert('対象ユーザーが見つかりません。');
+      const untilIso = banned ? new Date(Date.now() + BAN_DURATION_MS).toISOString() : '';
+      await setDoc(doc(db, 'users', targetId), {
+        isBanned: banned, banReason: banned ? reason : '', bannedUntil: untilIso
+      }, { merge: true });
+      alert(banned ? (targetId + ' に7日間BANを実行しました。') : (targetId + ' のBANを解除しました。'));
+    };
+
+    window.onAdminAddNews = async function() {
+      if (!me.isAdmin) return;
+      const title = byId('adminNewsTitle').value.trim();
+      const body = byId('adminNewsBody').value.trim();
+      if (!title || !body) return alert('タイトルと本文を入力してください。');
+      byId('adminNewsTitle').value = ''; byId('adminNewsBody').value = '';
+      await addDoc(collection(db, 'appNews'), { title, body, type: 'ニュース', createdAt: new Date().toISOString(), createdAtMs: Date.now() });
+      launchFireworks();
+      alert('ニュースを公開しました！');
+    };
+
+    window.onAdminCreateEvent = async function() {
+      if (!me.isAdmin) return;
+      const title = byId('adminEventTitle').value.trim();
+      const startAt = byId('adminEventStart').value.trim();
+      const description = byId('adminEventDesc').value.trim();
+      if (!title) return alert('イベント名を入力してください。');
+      byId('adminEventTitle').value = ''; byId('adminEventDesc').value = '';
+      await addDoc(collection(db, 'secretEvents'), { title, description, startAt, active: true, createdAtMs: Date.now() });
+      launchFireworks();
+      alert('シークレットイベントを開催しました！');
+    };
+
+    window.onAdminAddCustomFeature = async function() {
+      if (!me.isAdmin) return;
+      const title = byId('adminFeatTitle').value.trim();
+      const badgeText = byId('adminFeatBadge').value.trim() || '新機能';
+      const description = byId('adminFeatDesc').value.trim();
+      if (!title || !description) return alert('タイトルと説明を入力してください。');
+      byId('adminFeatTitle').value = ''; byId('adminFeatDesc').value = '';
+      await addDoc(collection(db, 'customFeatures'), { title, badgeText, description, createdAt: new Date().toISOString(), createdAtMs: Date.now() });
+      launchFireworks();
+      alert('新機能を追加公開しました！');
+    };
+
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+    }
+  </script>
+</body>
+</html>
